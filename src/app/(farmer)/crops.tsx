@@ -7,11 +7,14 @@ import {
   TextInput,
   TouchableOpacity,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFarmer } from '../../context/FarmerContext';
+import { useAuth } from '../../context/AuthContext';
+import { seedFarmerSampleListings } from '../../services/seedService';
 import { Colors } from '../../constants/theme';
 import { CropCard } from '../../components/farmer/CropCard';
 import { CropStatus } from '../../types/farmer';
@@ -26,11 +29,30 @@ const STATUS_FILTERS: (CropStatus | 'All')[] = [
 
 export default function MyCropsScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const { crops, deleteCrop, refreshData } = useFarmer();
 
   const [search, setSearch] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<CropStatus | 'All'>('All');
   const [refreshing, setRefreshing] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
+
+  const handleSeedListings = async () => {
+    if (!user) {
+      Alert.alert('Sign In Required', 'Please sign in as a farmer to add sample crop listings.');
+      return;
+    }
+    setIsSeeding(true);
+    try {
+      const count = await seedFarmerSampleListings(user);
+      await refreshData();
+      Alert.alert('Sample Crops Added', `Published ${count} demo harvest lots to Firestore.`);
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Could not add sample crop listings.');
+    } finally {
+      setIsSeeding(false);
+    }
+  };
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -162,6 +184,20 @@ export default function MyCropsScreen() {
               <Ionicons name="add" size={16} color={Colors.white} />
               <Text style={styles.emptyAddBtnText}>Add New Crop Listing</Text>
             </TouchableOpacity>
+
+            {crops.length === 0 && user?.role === 'farmer' && (
+              <TouchableOpacity
+                style={[styles.emptyAddBtn, { backgroundColor: Colors.secondary, marginTop: 10, opacity: isSeeding ? 0.6 : 1 }]}
+                onPress={handleSeedListings}
+                disabled={isSeeding}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="cloud-upload-outline" size={16} color={Colors.white} />
+                <Text style={styles.emptyAddBtnText}>
+                  {isSeeding ? 'Adding...' : 'Load 2 Sample Lots to Firestore'}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         )}
       </ScrollView>

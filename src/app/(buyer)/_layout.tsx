@@ -1,12 +1,12 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../../constants/theme';
-import { useBuyer } from '../../context/BuyerContext';
 
 export default function BuyerTabsLayout() {
-  const { unreadNotifsCount } = useBuyer();
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 8);
 
   return (
     <Tabs
@@ -18,8 +18,8 @@ export default function BuyerTabsLayout() {
           backgroundColor: Colors.white,
           borderTopColor: Colors.border,
           borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 88 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 8,
+          height: 58 + bottomInset,
+          paddingBottom: bottomInset,
           paddingTop: 8,
           elevation: 8,
           shadowColor: '#000',

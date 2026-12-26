@@ -14,22 +14,22 @@ import { Header } from '../../components/common/Header';
 import { SelectModal } from '../../components/common/SelectModal';
 import { SRI_LANKAN_DISTRICTS } from '../../constants/districts';
 import { SRI_LANKAN_CROP_PRESETS } from '../../constants/crops';
-import { farmerService } from '../../services/farmerService';
+import { usePrediction } from '../../context/PredictionContext';
 
 type Timeframe = 'daily' | 'weekly' | 'monthly';
 
 export default function PriceHistoryScreen() {
   const router = useRouter();
+  const { getPriceTrends } = usePrediction();
   const [selectedCrop, setSelectedCrop] = useState('Big Onion (ලොකු ළූණු)');
   const [selectedDistrict, setSelectedDistrict] = useState('Anuradhapura');
   const [timeframe, setTimeframe] = useState<Timeframe>('daily');
 
-  const historyPoints = farmerService.getPriceHistory(selectedCrop, timeframe);
-
-  const prices = historyPoints.map(p => p.price);
-  const minPrice = Math.min(...prices);
-  const maxPrice = Math.max(...prices);
-  const avgPrice = Math.round(prices.reduce((a, b) => a + b, 0) / prices.length);
+  const trendResult = getPriceTrends(selectedCrop, selectedDistrict, timeframe);
+  const historyPoints = trendResult.points;
+  const minPrice = trendResult.lowestPrice;
+  const maxPrice = trendResult.highestPrice;
+  const avgPrice = trendResult.avgPrice;
 
   const cropOptions = SRI_LANKAN_CROP_PRESETS.map(p => ({
     label: p.cropName,

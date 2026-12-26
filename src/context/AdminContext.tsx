@@ -12,7 +12,9 @@ import {
 } from '../types/admin';
 import { CropListing, BuyerOffer } from '../types/farmer';
 import { PurchaseRequirement } from '../types/buyer';
-import { adminService } from '../services/adminService';
+import { firebaseFirestoreService } from '../services/firebaseFirestoreService';
+import { isLiveFirebaseConfigured } from '../services/firebaseConfig';
+import { useAuth } from './AuthContext';
 
 interface AdminContextType {
   farmers: AdminFarmerUser[];
@@ -55,6 +57,9 @@ const defaultStats: PlatformStats = {
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+
   const [farmers, setFarmers] = useState<AdminFarmerUser[]>([]);
   const [buyers, setBuyers] = useState<AdminBuyerUser[]>([]);
   const [crops, setCrops] = useState<CropListing[]>([]);
@@ -67,111 +72,138 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const refreshData = useCallback(async () => {
+    if (!isLiveFirebaseConfigured()) {
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      const [
-        farmersList,
-        buyersList,
-        cropsList,
-        offersList,
-        reqsList,
-        pricesList,
-        complaintsList,
-        announcementsList,
-        statsData,
-      ] = await Promise.all([
-        adminService.getFarmers(),
-        adminService.getBuyers(),
-        adminService.getCrops(),
-        adminService.getOffers(),
-        adminService.getRequirements(),
-        adminService.getPrices(),
-        adminService.getComplaints(),
-        adminService.getAnnouncements(),
-        adminService.getPlatformStats(),
+      // Public collections readable by all users
+      const [cropsList, reqsList, pricesList, announcementsList] = await Promise.all([
+        firebaseFirestoreService.getListings(),
+        firebaseFirestoreService.getPurchaseRequirements(),
+        firebaseFirestoreService.getCropPrices(),
+        firebaseFirestoreService.getAnnouncements(),
       ]);
 
-      setFarmers(farmersList);
-      setBuyers(buyersList);
       setCrops(cropsList);
-      setOffers(offersList);
       setRequirements(reqsList);
       setPrices(pricesList);
-      setComplaints(complaintsList);
       setAnnouncements(announcementsList);
-      setStats(statsData);
+
+      // Admin-only collections
+      if (isAdmin) {
+        const [farmersList, buyersList, offersList, complaintsList] = await Promise.all([
+          firebaseFirestoreService.getFarmers().catch(() => [] as AdminFarmerUser[]),
+          firebaseFirestoreService.getBuyers().catch(() => [] as AdminBuyerUser[]),
+          firebaseFirestoreService.getAllOffers().catch(() => [] as BuyerOffer[]),
+          firebaseFirestoreService.getComplaints().catch(() => [] as AdminComplaint[]),
+        ]);
+
+        setFarmers(farmersList);
+        setBuyers(buyersList);
+        setOffers(offersList);
+        setComplaints(complaintsList);
+
+        setStats({
+          totalFarmers: farmersList.length,
+          totalBuyers: buyersList.length,
+          totalListings: cropsList.length,
+          totalOffers: offersList.length,
+          totalRequirements: reqsList.length,
+          pendingVerifications: buyersList.filter(b => b.verificationStatus === 'Pending').length,
+          pendingComplaints: complaintsList.filter(c => c.status === 'Pending').length,
+          totalVolumeListedKg: cropsList.reduce((acc, c) => acc + (c.quantityKg || 0), 0),
+        });
+      } else {
+        setFarmers([]);
+        setBuyers([]);
+        setOffers([]);
+        setComplaints([]);
+        setStats({
+          ...defaultStats,
+          totalListings: cropsList.length,
+          totalRequirements: reqsList.length,
+          totalVolumeListedKg: cropsList.reduce((acc, c) => acc + (c.quantityKg || 0), 0),
+        });
+      }
     } catch (e) {
-      console.error('Failed to load admin data:', e);
+      console.error('Failed to load admin data from Firestore:', e);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     refreshData();
   }, [refreshData]);
 
   const updateFarmerStatus = async (id: string, status: UserAccountStatus) => {
-    await adminService.updateFarmerStatus(id, status);
+    await firebaseFirestoreService.updateUserAccountStatus(id, status);
     await refreshData();
   };
 
   const updateFarmer = async (id: string, updates: Partial<AdminFarmerUser>) => {
-    await adminService.updateFarmer(id, updates);
+    await firebaseFirestoreService.updateFarmer(id, updates);
     await refreshData();
   };
 
   const updateBuyerVerification = async (id: string, status: BuyerVerificationStatus) => {
-    await adminService.updateBuyerVerification(id, status);
+    await firebaseFirestoreService.updateBuyerVerification(id, status);
     await refreshData();
   };
 
   const updateBuyer = async (id: string, updates: Partial<AdminBuyerUser>) => {
-    await adminService.updateBuyer(id, updates);
+    await firebaseFirestoreService.updateBuyer(id, updates);
     await refreshData();
   };
 
   const updateCropStatus = async (id: string, status: CropListing['status']) => {
-    await adminService.updateCropStatus(id, status);
+    await firebaseFirestoreService.updateListing(id, { status });
     await refreshData();
   };
 
   const removeCropListing = async (id: string) => {
-    await adminService.removeCropListing(id);
+    await firebaseFirestoreService.deleteListing(id);
     await refreshData();
   };
 
   const addPriceRecord = async (data: Omit<MarketPriceRecord, 'id'>) => {
-    await adminService.addPrice(data);
+    await firebaseFirestoreService.addCropPrice(data);
     await refreshData();
   };
 
   const updatePriceRecord = async (id: string, updates: Partial<MarketPriceRecord>) => {
-    await adminService.updatePrice(id, updates);
+    await firebaseFirestoreService.updateCropPrice(id, updates);
     await refreshData();
   };
 
   const deletePriceRecord = async (id: string) => {
-    await adminService.deletePrice(id);
+    await firebaseFirestoreService.deleteCropPrice(id);
     await refreshData();
   };
 
-  const updateComplaintStatus = async (id: string, status: ComplaintStatus, response?: string) => {
-    await adminService.updateComplaintStatus(id, status, response);
+  const updateComplaintStatus = async (
+    id: string,
+    status: ComplaintStatus,
+    response?: string
+  ) => {
+    await firebaseFirestoreService.updateComplaintStatus(id, status, response);
     await refreshData();
   };
 
   const createAnnouncement = async (data: Omit<PlatformAnnouncement, 'id'>) => {
-    await adminService.createAnnouncement(data);
+    await firebaseFirestoreService.createAnnouncement(data);
     await refreshData();
   };
 
   const updateAnnouncement = async (id: string, updates: Partial<PlatformAnnouncement>) => {
-    await adminService.updateAnnouncement(id, updates);
+    await firebaseFirestoreService.updateAnnouncement(id, updates);
     await refreshData();
   };
 
   const deleteAnnouncement = async (id: string) => {
-    await adminService.deleteAnnouncement(id);
+    await firebaseFirestoreService.deleteAnnouncement(id);
     await refreshData();
   };
 

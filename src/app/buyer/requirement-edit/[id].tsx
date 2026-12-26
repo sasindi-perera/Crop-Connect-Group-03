@@ -7,11 +7,11 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
-  SafeAreaView,
   StatusBar,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useBuyer } from '../../../context/BuyerContext';
@@ -130,9 +130,9 @@ export default function EditRequirementScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView style={{ flex: 1, backgroundColor: Colors.background }} contentContainerStyle={styles.scrollContent}>
           <View style={[styles.card, Shadows.card]}>
             {/* Status Selector */}
             <View style={styles.inputGroup}>
@@ -250,7 +250,7 @@ export default function EditRequirementScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.primary,
   },
   notFoundContainer: {
     flex: 1,

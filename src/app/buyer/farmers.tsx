@@ -7,9 +7,9 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   StatusBar,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useBuyer } from '../../context/BuyerContext';
@@ -111,6 +111,7 @@ export default function FindFarmersScreen() {
 
       {/* Results List */}
       <FlatList
+        style={{ flex: 1, backgroundColor: Colors.background }}
         data={filteredFarmers}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <FarmerCard farmer={item} />}
@@ -147,7 +148,7 @@ export default function FindFarmersScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.primary,
   },
   header: {
     backgroundColor: Colors.primary,

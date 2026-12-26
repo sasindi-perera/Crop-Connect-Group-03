@@ -9,6 +9,7 @@ import {
   AuthResponse,
 } from '../types/auth';
 import { authService } from '../services/authService';
+import { firebaseAuthService } from '../services/firebaseAuthService';
 
 interface AuthContextType {
   user: UserProfile | null;
@@ -30,22 +31,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Restore existing session on mount
+  // Restore existing session and keep synced with Firebase Auth state
   useEffect(() => {
+    let isMounted = true;
+    let authStateResolved = false;
+
+    const unsubscribe = firebaseAuthService.onAuthStateChange(fbUser => {
+      if (!isMounted) return;
+      authStateResolved = true;
+      setUser(fbUser);
+      setIsLoading(false);
+    });
+
     const restoreSession = async () => {
       try {
         const session = await authService.getCurrentSession();
-        if (session) {
+        if (isMounted && !authStateResolved && session) {
           setUser(session);
         }
       } catch (e) {
         console.error('Failed to restore auth session:', e);
       } finally {
-        setIsLoading(false);
+        if (isMounted && authStateResolved) {
+          setIsLoading(false);
+        }
       }
     };
 
     restoreSession();
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
   const login = async (credentials: LoginCredentials): Promise<AuthResponse> => {

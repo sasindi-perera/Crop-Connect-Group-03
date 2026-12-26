@@ -7,9 +7,9 @@ import {
   TouchableOpacity,
   Image,
   RefreshControl,
-  SafeAreaView,
   StatusBar,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAdmin } from '../../context/AdminContext';
@@ -54,7 +54,7 @@ export default function AdminDashboardScreen() {
   const buyerPct = 100 - farmerPct;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <StatusBar barStyle="light-content" />
 
       {/* Admin Executive Top Bar */}

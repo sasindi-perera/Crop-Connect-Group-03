@@ -7,12 +7,15 @@ import {
   TouchableOpacity,
   TextInput,
   RefreshControl,
-  SafeAreaView,
   StatusBar,
+  Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useBuyer } from '../../context/BuyerContext';
+import { useAuth } from '../../context/AuthContext';
+import { seedBuyerSampleRequirements } from '../../services/seedService';
 import { RequirementCard } from '../../components/buyer/RequirementCard';
 import { Colors, Spacing, FontSize, BorderRadius, Shadows } from '../../constants/theme';
 
@@ -20,10 +23,29 @@ type StatusFilter = 'All' | 'Active' | 'Fulfilled' | 'Closed';
 
 export default function BuyerRequirementsScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const { requirements, isLoading, refreshData } = useBuyer();
   const [activeFilter, setActiveFilter] = useState<StatusFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
+
+  const handleSeedRequirements = async () => {
+    if (!user) {
+      Alert.alert('Sign In Required', 'Please sign in as a buyer to add sample requirements.');
+      return;
+    }
+    setIsSeeding(true);
+    try {
+      const count = await seedBuyerSampleRequirements(user);
+      await refreshData();
+      Alert.alert('Sample Requirements Added', `Posted ${count} demo purchase requirements to Firestore.`);
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Could not add sample requirements.');
+    } finally {
+      setIsSeeding(false);
+    }
+  };
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -54,7 +76,7 @@ export default function BuyerRequirementsScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <StatusBar barStyle="light-content" />
 
       {/* Screen Header */}
@@ -118,6 +140,7 @@ export default function BuyerRequirementsScreen() {
 
       {/* Requirements List */}
       <FlatList
+        style={{ flex: 1, backgroundColor: Colors.background }}
         data={filteredRequirements}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <RequirementCard requirement={item} />}
@@ -150,6 +173,19 @@ export default function BuyerRequirementsScreen() {
               <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
               <Text style={styles.emptyActionText}>Create Purchase Requirement</Text>
             </TouchableOpacity>
+
+            {requirements.length === 0 && user?.role === 'buyer' && (
+              <TouchableOpacity
+                style={[styles.emptyActionBtn, { backgroundColor: Colors.primary, marginTop: 10, opacity: isSeeding ? 0.6 : 1 }]}
+                onPress={handleSeedRequirements}
+                disabled={isSeeding}
+              >
+                <Ionicons name="cloud-upload-outline" size={18} color="#FFFFFF" />
+                <Text style={styles.emptyActionText}>
+                  {isSeeding ? 'Adding...' : 'Load 2 Sample Requirements'}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         }
       />
@@ -160,7 +196,7 @@ export default function BuyerRequirementsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.primary,
   },
   header: {
     backgroundColor: Colors.primary,

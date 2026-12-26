@@ -72,20 +72,24 @@ export default function AddCropScreen() {
   };
 
   const handleUploadToStorage = async () => {
-    setUploadProgress(10);
+    if (!user?.id) {
+      Alert.alert('Sign In Required', 'Please sign in with your farmer account to upload photos.');
+      return;
+    }
+    setUploadProgress(5);
     try {
       const res = await firebaseStorageService.uploadCropImage(
-        user?.id || 'farmer_user_001',
+        user.id,
         imageUrl,
         `${cropName || 'crop'}.jpg`,
-        (pct) => setUploadProgress(pct)
+        pct => setUploadProgress(pct)
       );
       setImageUrl(res.downloadUrl);
       setTimeout(() => setUploadProgress(null), 800);
-      Alert.alert('Storage Upload Complete', 'Crop photo uploaded and linked to Firebase Storage successfully.');
-    } catch {
+      Alert.alert('Storage Upload Complete', 'Crop photo uploaded to Firebase Storage successfully.');
+    } catch (err: any) {
       setUploadProgress(null);
-      Alert.alert('Upload Error', 'Could not upload image to Firebase Storage.');
+      Alert.alert('Upload Failed', err?.message || 'Could not upload image to Firebase Storage.');
     }
   };
 
@@ -158,7 +162,7 @@ export default function AddCropScreen() {
       />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
         <ScrollView

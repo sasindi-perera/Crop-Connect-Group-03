@@ -43,8 +43,15 @@ service cloud.firestore {
     // Public profile details readable; private fields protected; users can update own profile; role cannot be self-elevated to admin
     match /users/{userId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && request.auth.uid == userId && request.resource.data.role in ['farmer', 'buyer'];
-      allow update: if isOwner(userId) && request.resource.data.role == resource.data.role || isAdmin();
+      allow create: if isAuthenticated() &&
+        request.auth.uid == userId &&
+        request.resource.data.role in ['farmer', 'buyer'] &&
+        request.resource.data.accountStatus == 'Active';
+      allow update: if (
+        isOwner(userId) &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.accountStatus == resource.data.accountStatus
+      ) || isAdmin();
       allow delete: if isAdmin();
     }
 
@@ -100,7 +107,11 @@ service cloud.firestore {
     // 7. Notifications Collection
     match /notifications/{notifId} {
       allow read: if isAuthenticated() && (resource.data.recipientId == request.auth.uid || isAdmin());
-      allow create: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.keys().hasAll(['recipientId', 'title', 'message']) &&
+        request.resource.data.recipientId is string &&
+        request.resource.data.title is string &&
+        request.resource.data.message is string;
       allow update: if isAuthenticated() && resource.data.recipientId == request.auth.uid;
       allow delete: if isAuthenticated() && resource.data.recipientId == request.auth.uid;
     }

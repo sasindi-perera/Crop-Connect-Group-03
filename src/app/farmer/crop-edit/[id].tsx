@@ -132,7 +132,7 @@ export default function EditCropScreen() {
     <SafeAreaView style={styles.container}>
       <Header title="Edit Crop Listing" subtitle={`Update details for ${existingCrop.cropName}`} />
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {/* Photo Section */}
           <View style={styles.photoSection}>

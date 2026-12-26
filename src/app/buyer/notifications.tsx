@@ -5,9 +5,9 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useBuyer } from '../../context/BuyerContext';
@@ -75,6 +75,7 @@ export default function BuyerNotificationsScreen() {
       </View>
 
       <FlatList
+        style={{ flex: 1, backgroundColor: Colors.background }}
         data={notifications}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => {
@@ -125,7 +126,7 @@ export default function BuyerNotificationsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.primary,
   },
   header: {
     backgroundColor: Colors.primary,

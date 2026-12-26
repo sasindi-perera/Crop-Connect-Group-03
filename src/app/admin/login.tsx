@@ -6,7 +6,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,18 +31,12 @@ export default function AdminLoginScreen() {
 
     if (!adminEmail.trim()) {
       newErrors.adminEmail = 'Administrative email is required.';
-    } else if (!adminEmail.trim().endsWith('@cropconnect.gov.lk')) {
-      newErrors.adminEmail = 'Only authorized @cropconnect.gov.lk accounts can access this portal.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail.trim())) {
+      newErrors.adminEmail = 'Enter a valid authorized admin email address.';
     }
 
     if (!passphrase) {
-      newErrors.passphrase = 'Administrative passphrase is required.';
-    }
-
-    if (!securityPin.trim()) {
-      newErrors.securityPin = '4-digit Security PIN is required.';
-    } else if (!/^\d{4}$/.test(securityPin.trim())) {
-      newErrors.securityPin = 'PIN must be exactly 4 digits.';
+      newErrors.passphrase = 'Administrative password is required.';
     }
 
     setErrors(newErrors);
@@ -76,14 +69,6 @@ export default function AdminLoginScreen() {
     }
   };
 
-  // Quick autofill for tester evaluation
-  const fillDemoAdmin = () => {
-    setAdminEmail('admin@cropconnect.gov.lk');
-    setPassphrase('Admin#Pass2026');
-    setSecurityPin('7492');
-    setErrors({});
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <Header
@@ -92,7 +77,7 @@ export default function AdminLoginScreen() {
       />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
         <ScrollView
@@ -114,23 +99,16 @@ export default function AdminLoginScreen() {
             </View>
           </View>
 
-          {/* Demo evaluation helper */}
+          {/* Admin provisioning notice */}
           <View style={styles.demoBox}>
             <View style={styles.demoHeaderRow}>
               <Ionicons name="key" size={14} color={Colors.adminGold} />
-              <Text style={styles.demoBoxTitle}>Evaluation Test Credentials</Text>
+              <Text style={styles.demoBoxTitle}>Firebase Admin Access</Text>
             </View>
             <Text style={styles.demoBoxInfo}>
-              Authorized Admin: <Text style={styles.mono}>admin@cropconnect.gov.lk</Text>
+              Sign in with an admin account provisioned in Firebase Authentication whose Firestore
+              profile has <Text style={styles.mono}>role: &quot;admin&quot;</Text>.
             </Text>
-            <TouchableOpacity
-              style={styles.demoFillBtn}
-              onPress={fillDemoAdmin}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="flash" size={12} color={Colors.white} />
-              <Text style={styles.demoFillBtnText}>Autofill Admin Credentials</Text>
-            </TouchableOpacity>
           </View>
 
           {/* Login Form */}
@@ -143,8 +121,8 @@ export default function AdminLoginScreen() {
             )}
 
             <Input
-              label="Administrative Email (gov.lk)"
-              placeholder="officer@cropconnect.gov.lk"
+              label="Administrative Email"
+              placeholder="admin@yourdomain.com"
               value={adminEmail}
               onChangeText={text => {
                 setAdminEmail(text);
@@ -154,13 +132,13 @@ export default function AdminLoginScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
               error={errors.adminEmail}
-              helperText="Must match your designated government oversight email."
+              helperText="Must match an admin account provisioned in Firebase."
               required
             />
 
             <Input
-              label="Administrative Passphrase"
-              placeholder="Enter secure passphrase"
+              label="Administrative Password"
+              placeholder="Enter Firebase account password"
               value={passphrase}
               onChangeText={text => {
                 setPassphrase(text);
@@ -173,8 +151,8 @@ export default function AdminLoginScreen() {
             />
 
             <Input
-              label="4-Digit Security Hardware / MFA PIN"
-              placeholder="e.g. 7492"
+              label="Optional Security PIN (if configured)"
+              placeholder="4-digit PIN (optional)"
               value={securityPin}
               onChangeText={text => {
                 setSecurityPin(text);
@@ -184,8 +162,7 @@ export default function AdminLoginScreen() {
               keyboardType="number-pad"
               maxLength={4}
               error={errors.securityPin}
-              helperText="Departmental multi-factor authentication token."
-              required
+              helperText="Verified via Firebase Auth + Firestore role check."
             />
 
             {/* Submit Button */}

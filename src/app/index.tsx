@@ -6,7 +6,7 @@ import {
   Animated,
   ActivityIndicator,
   TouchableOpacity,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,11 +14,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { Colors } from '../constants/theme';
 
-const { width } = Dimensions.get('window');
-
 export default function SplashScreen() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
+  const { width } = useWindowDimensions();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.92)).current;
@@ -135,7 +134,7 @@ export default function SplashScreen() {
               <Text style={styles.countryTagText}>SRI LANKA AGRI-INTELLIGENCE</Text>
             </View>
 
-            <Text style={styles.tagline}>
+            <Text style={[styles.tagline, { maxWidth: Math.min(width * 0.85, 360) }]}>
               AI-Powered Crop Rescue & Fair-Price Matcher
             </Text>
           </View>
@@ -297,7 +296,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: Colors.textSecondary,
     textAlign: 'center',
-    maxWidth: width * 0.8,
     lineHeight: 20,
     marginTop: 2,
   },

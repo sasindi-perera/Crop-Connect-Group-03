@@ -1,10 +1,12 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { firebaseFirestoreService } from '../services/firebaseFirestoreService';
+import { DISTRICT_COORDINATES, locationService } from '../services/locationService';
 import {
   GeoCoordinates,
-  UserLocationPreference,
   LocationPermissionStatus,
+  UserLocationPreference,
 } from '../types/location';
-import { locationService, DISTRICT_COORDINATES } from '../services/locationService';
+import { useAuth } from './AuthContext';
 
 interface LocationContextType {
   userLocation: UserLocationPreference;
@@ -29,8 +31,23 @@ const defaultLocation: UserLocationPreference = {
 const LocationContext = createContext<LocationContextType | undefined>(undefined);
 
 export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user } = useAuth();
   const [userLocation, setUserLocation] = useState<UserLocationPreference>(defaultLocation);
   const [isLoadingLocation, setIsLoadingLocation] = useState<boolean>(true);
+
+  const syncLocation = useCallback(
+    async (pref: UserLocationPreference) => {
+      await locationService.saveUserLocationPreference(pref);
+      if (user?.id) {
+        try {
+          await firebaseFirestoreService.saveUserLocationPreference(user.id, pref);
+        } catch (err: any) {
+          console.warn('Could not sync location preference to Firestore:', err?.message);
+        }
+      }
+    },
+    [user?.id]
+  );
 
   // Restore saved location preference on startup
   useEffect(() => {
@@ -69,7 +86,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       setUserLocation(updated);
-      await locationService.saveUserLocationPreference(updated);
+      await syncLocation(updated);
     } catch {
       const fallback: UserLocationPreference = {
         ...userLocation,
@@ -77,11 +94,11 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         permissionStatus: 'denied',
       };
       setUserLocation(fallback);
-      await locationService.saveUserLocationPreference(fallback);
+      await syncLocation(fallback);
     } finally {
       setIsLoadingLocation(false);
     }
-  }, [userLocation]);
+  }, [userLocation, syncLocation]);
 
   const updateUserDistrict = useCallback(
     async (district: string, townOrVillage?: string) => {
@@ -94,9 +111,9 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         useGps: false,
       };
       setUserLocation(updated);
-      await locationService.saveUserLocationPreference(updated);
+      await syncLocation(updated);
     },
-    [userLocation]
+    [userLocation, syncLocation]
   );
 
   const updateLocationPreference = useCallback(
@@ -106,9 +123,9 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         ...updates,
       };
       setUserLocation(updated);
-      await locationService.saveUserLocationPreference(updated);
+      await syncLocation(updated);
     },
-    [userLocation]
+    [userLocation, syncLocation]
   );
 
   const calculateDistanceTo = useCallback(

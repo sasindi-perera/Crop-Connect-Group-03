@@ -1,5 +1,14 @@
 export type CropQualityGrade = 'Standard' | 'Good' | 'Premium';
 
+export type CropConditionType =
+  | 'Fresh Harvest'
+  | 'Sorted & Packed'
+  | 'Cured / Dry Storage'
+  | 'Surplus / Rescue'
+  | 'Near-Ripe / Urgent';
+
+export type MarketDemandLevel = 'Low' | 'Moderate' | 'High';
+
 export type PriceTrendDirection = 'increasing' | 'decreasing' | 'stable';
 
 export type OfferEvaluationStatus = 'below_market' | 'within_range' | 'above_market';
@@ -13,24 +22,38 @@ export interface PredictionImpactFactor {
 
 export interface PredictionRequest {
   cropName: string;
+  category?: string;
+  variety?: string;
   district: string;
+  nearestTown?: string;
   quantityKg: number;
   quality: CropQualityGrade;
   harvestDate?: string;
+  currentMarketPriceLkr?: number;
+  cropCondition?: CropConditionType;
 }
 
 export interface PredictionResult {
   id: string;
   cropName: string;
+  category?: string;
+  variety?: string;
   district: string;
+  nearestTown?: string;
   quantityKg: number;
   quality: CropQualityGrade;
+  cropCondition?: CropConditionType;
   harvestDate: string;
   estimatedPricePerKg: number;
   minExpectedPrice: number;
   maxExpectedPrice: number;
   suggestedSellingPrice: number;
   estimatedTotalValue: number;
+  expectedMarketDemand: MarketDemandLevel;
+  recommendedSellingPeriod: string;
+  bestSellingLocation: string;
+  bestSellingDistrict?: string;
+  uncertaintyPercent?: number;
   trend: PriceTrendDirection;
   trendPercentage: number;
   confidenceIndicator: string;
@@ -38,7 +61,9 @@ export interface PredictionResult {
   factors: PredictionImpactFactor[];
   predictionDate: string;
   sourceBaseline: string;
+  engineLabel: string;
   isSimulatedHeuristic: boolean;
+  cropImage?: string;
 }
 
 export interface DistrictPriceRecord {
@@ -106,7 +131,9 @@ export interface RecordedHistoricalPrice {
 export interface CropPresetDefinition {
   name: string;
   sinhalaName: string;
+  tamilName?: string;
   category: 'Vegetables' | 'Fruits' | 'Grains & Paddy' | 'Tubers & Roots' | 'Spices';
+  varieties?: string[];
   baselinePriceLkr: number;
   typicalMinPrice: number;
   typicalMaxPrice: number;

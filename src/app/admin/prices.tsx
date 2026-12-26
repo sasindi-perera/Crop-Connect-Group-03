@@ -9,12 +9,14 @@ import {
   Alert,
   Modal,
   ScrollView,
-  SafeAreaView,
   StatusBar,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAdmin } from '../../context/AdminContext';
+import { useAuth } from '../../context/AuthContext';
+import { seedAdminReferenceData } from '../../services/seedService';
 import { MarketPriceRecord } from '../../types/admin';
 import { CropCategory } from '../../types/farmer';
 import { Colors, Spacing, FontSize, BorderRadius, Shadows } from '../../constants/theme';
@@ -42,7 +44,25 @@ const CATEGORIES: CropCategory[] = [
 
 export default function AdminPricesScreen() {
   const router = useRouter();
-  const { prices, addPriceRecord, updatePriceRecord, deletePriceRecord } = useAdmin();
+  const { user } = useAuth();
+  const { prices, addPriceRecord, updatePriceRecord, deletePriceRecord, refreshData } = useAdmin();
+  const [isSeeding, setIsSeeding] = useState(false);
+
+  const handleSeedBenchmarks = async () => {
+    setIsSeeding(true);
+    try {
+      const { pricesAdded, announcementsAdded } = await seedAdminReferenceData(user?.name);
+      await refreshData();
+      Alert.alert(
+        'Sample Data Added to Firestore',
+        `Added ${pricesAdded} crop price benchmark(s) and ${announcementsAdded} announcement(s).`
+      );
+    } catch (err: any) {
+      Alert.alert('Seed Failed', err?.message || 'Could not seed Firestore benchmarks. Ensure you are signed in as admin.');
+    } finally {
+      setIsSeeding(false);
+    }
+  };
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All Districts');
@@ -293,7 +313,20 @@ export default function AdminPricesScreen() {
           <View style={styles.emptyContainer}>
             <Ionicons name="trending-down-outline" size={48} color={Colors.textMuted} />
             <Text style={styles.emptyTitle}>No Price Records Found</Text>
-            <Text style={styles.emptySubtitle}>Tap "Add Price" to introduce a regional benchmark record.</Text>
+            <Text style={styles.emptySubtitle}>
+              Tap &quot;Add Price&quot; to add a record, or seed 12 Sri Lankan demo benchmarks directly into Firestore.
+            </Text>
+            <TouchableOpacity
+              style={[styles.addBtn, { marginTop: 14, opacity: isSeeding ? 0.6 : 1 }]}
+              onPress={handleSeedBenchmarks}
+              disabled={isSeeding}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="cloud-upload-outline" size={16} color="#FFFFFF" />
+              <Text style={styles.addBtnText}>
+                {isSeeding ? 'Seeding Firestore...' : 'Seed Sample Benchmarks'}
+              </Text>
+            </TouchableOpacity>
           </View>
         }
       />

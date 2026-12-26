@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { adminService } from './adminService';
-import { farmerService } from './farmerService';
+import { firebaseFirestoreService } from './firebaseFirestoreService';
+import { isLiveFirebaseConfigured } from './firebaseConfig';
+import { MarketPriceRecord } from '../types/admin';
+import { UserRole } from '../types/auth';
 import {
   CropPresetDefinition,
-  CropQualityGrade,
   DistrictPriceRecord,
   PredictionRequest,
   PredictionResult,
@@ -325,29 +326,94 @@ class PredictionService {
   private predictionHistory: PredictionResult[] = [];
   private priceAlerts: PriceAlert[] = [...INITIAL_PRICE_ALERTS];
   private historicalPrices: RecordedHistoricalPrice[] = [...INITIAL_HISTORICAL_PRICES];
+  private liveCropPrices: MarketPriceRecord[] = [];
   private isLoaded = false;
 
-  private async loadStorage() {
-    if (this.isLoaded) return;
-    try {
-      const storedHistory = await AsyncStorage.getItem(STORAGE_KEY_PREDICTION_HISTORY);
-      if (storedHistory) {
-        this.predictionHistory = JSON.parse(storedHistory);
+  private async loadStorage(userId?: string) {
+    if (!this.isLoaded) {
+      try {
+        const storedHistory = await AsyncStorage.getItem(STORAGE_KEY_PREDICTION_HISTORY);
+        if (storedHistory) {
+          this.predictionHistory = JSON.parse(storedHistory);
+        }
+
+        const storedAlerts = await AsyncStorage.getItem(STORAGE_KEY_PRICE_ALERTS);
+        if (storedAlerts) {
+          this.priceAlerts = JSON.parse(storedAlerts);
+        }
+        this.isLoaded = true;
+      } catch (e) {
+        console.warn('Failed to load prediction storage:', e);
+      }
+    }
+
+    if (isLiveFirebaseConfigured()) {
+      try {
+        const firestorePrices = await firebaseFirestoreService.getCropPrices();
+        this.liveCropPrices = firestorePrices;
+      } catch (e: any) {
+        console.warn('Could not load live cropPrices from Firestore:', e?.message);
       }
 
-      const storedAlerts = await AsyncStorage.getItem(STORAGE_KEY_PRICE_ALERTS);
-      if (storedAlerts) {
-        this.priceAlerts = JSON.parse(storedAlerts);
+      if (userId) {
+        try {
+          const userData = await firebaseFirestoreService.getUserPredictionData(userId);
+          if (userData) {
+            if (userData.predictionHistory.length > 0) {
+              this.predictionHistory = userData.predictionHistory as PredictionResult[];
+              await AsyncStorage.setItem(
+                STORAGE_KEY_PREDICTION_HISTORY,
+                JSON.stringify(this.predictionHistory)
+              );
+            }
+            if (userData.priceAlerts.length > 0) {
+              this.priceAlerts = userData.priceAlerts as PriceAlert[];
+              await AsyncStorage.setItem(
+                STORAGE_KEY_PRICE_ALERTS,
+                JSON.stringify(this.priceAlerts)
+              );
+            }
+          }
+        } catch (e: any) {
+          console.warn('Could not sync user prediction data from Firestore:', e?.message);
+        }
       }
-      this.isLoaded = true;
-    } catch (e) {
-      console.warn('Failed to load prediction storage:', e);
     }
   }
 
+  private async refreshLivePrices(): Promise<MarketPriceRecord[]> {
+    if (isLiveFirebaseConfigured()) {
+      try {
+        this.liveCropPrices = await firebaseFirestoreService.getCropPrices();
+      } catch (e: any) {
+        console.warn('Could not fetch Firestore cropPrices:', e?.message);
+      }
+    }
+    return this.liveCropPrices;
+  }
+
+  private findLivePriceMatch(cropName: string, district?: string): MarketPriceRecord | undefined {
+    const cleanCrop = cropName.toLowerCase();
+    const districtMatch = district
+      ? this.liveCropPrices.find(
+          p =>
+            p.district.toLowerCase() === district.toLowerCase() &&
+            (p.cropName.toLowerCase().includes(cleanCrop) ||
+              cleanCrop.includes(p.cropName.toLowerCase()))
+        )
+      : undefined;
+    if (districtMatch) return districtMatch;
+
+    return this.liveCropPrices.find(
+      p =>
+        p.cropName.toLowerCase().includes(cleanCrop) ||
+        cleanCrop.includes(p.cropName.toLowerCase())
+    );
+  }
+
   // --- 1. CORE AI FAIR-PRICE CALCULATION ENGINE ---
-  async predictFairPrice(req: PredictionRequest): Promise<PredictionResult> {
-    await this.loadStorage();
+  async predictFairPrice(req: PredictionRequest, userId?: string): Promise<PredictionResult> {
+    await this.loadStorage(userId);
 
     const cropDef = this.getCropDefinition(req.cropName);
     const districtKey = req.district || 'Matale';
@@ -357,24 +423,16 @@ class PredictionService {
       province: 'Regional',
     };
 
-    // Step 1: Admin Price Verification Integration
-    // Check if an Admin-managed benchmark price exists for this crop & district
+    // Step 1: Admin Price Verification Integration (live Firestore cropPrices)
     let baselinePrice = cropDef.baselinePriceLkr;
     let sourceBaseline = 'HARTI Agricultural Benchmark (Demo Heuristics)';
 
-    try {
-      const adminPrices = await adminService.getPrices();
-      const adminMatch = adminPrices.find(
-        (p: any) =>
-          p.cropName.toLowerCase().includes(req.cropName.toLowerCase()) ||
-          req.cropName.toLowerCase().includes(p.cropName.toLowerCase())
-      );
-      if (adminMatch) {
-        baselinePrice = adminMatch.avgPricePerKg;
-        sourceBaseline = `Admin Governed Benchmark (${adminMatch.sourceReference})`;
-      }
-    } catch {
-      // Keep baseline heuristic
+    const adminMatch = this.findLivePriceMatch(req.cropName, districtKey);
+    if (adminMatch) {
+      baselinePrice = adminMatch.avgPricePerKg;
+      sourceBaseline = adminMatch.isVerifiedGovt
+        ? `Firestore Verified Index (${adminMatch.sourceReference})`
+        : `Firestore Benchmark (${adminMatch.sourceReference})`;
     }
 
     // Step 2: Quality Multiplier
@@ -437,36 +495,70 @@ class PredictionService {
       },
     ];
 
+    const expectedMarketDemand =
+      req.cropCondition === 'Surplus / Rescue' || req.cropCondition === 'Near-Ripe / Urgent'
+        ? 'Low'
+        : trend === 'increasing'
+        ? 'High'
+        : 'Moderate';
+
+    const recommendedSellingPeriod =
+      req.cropCondition === 'Surplus / Rescue' || req.cropCondition === 'Near-Ripe / Urgent'
+        ? 'Sell within 24–48 hours to avoid spoilage'
+        : expectedMarketDemand === 'High'
+        ? 'Optimal window: 3–7 days while demand is strong'
+        : 'Compare regional DEC bids over the next 7–14 days';
+
     const result: PredictionResult = {
-      id: `pred_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
+      id: `pred_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       cropName: cropDef.name,
+      category: req.category || cropDef.category,
+      variety: req.variety,
       district: districtKey,
+      nearestTown: req.nearestTown,
       quantityKg: req.quantityKg,
       quality: req.quality,
+      cropCondition: req.cropCondition,
       harvestDate: req.harvestDate || new Date().toISOString().split('T')[0],
       estimatedPricePerKg: estimatedPrice,
       minExpectedPrice: minPrice,
       maxExpectedPrice: maxPrice,
       suggestedSellingPrice: suggestedSelling,
       estimatedTotalValue: totalValue,
+      expectedMarketDemand,
+      recommendedSellingPeriod,
+      bestSellingLocation: `${distInfo.marketCentre} (${districtKey})`,
+      bestSellingDistrict: districtKey,
       trend,
       trendPercentage,
-      confidenceIndicator: 'Rule-based multi-factor heuristic model (14-day sample accuracy: 94.6%)',
+      confidenceIndicator: 'Rule-based multi-factor heuristic model (demo baseline)',
       explanation:
         'Calculated using Sri Lankan wholesale baseline prices, adjusted for regional transportation distance, crop quality grade sorting, and bulk lot economies. Explicitly labeled as an educational heuristic estimation.',
       factors,
       predictionDate: new Date().toISOString(),
       sourceBaseline,
+      engineLabel: 'Local Rule-Based Heuristic Engine (FastAPI ML Ready)',
       isSimulatedHeuristic: true,
+      cropImage: cropDef.image,
     };
 
-    // Save to prediction history automatically
+    // Save to prediction history automatically (local cache + Firestore users/{uid})
     this.predictionHistory.unshift(result);
     if (this.predictionHistory.length > 50) this.predictionHistory.pop();
     await AsyncStorage.setItem(
       STORAGE_KEY_PREDICTION_HISTORY,
       JSON.stringify(this.predictionHistory)
     );
+    if (userId && isLiveFirebaseConfigured()) {
+      try {
+        await firebaseFirestoreService.saveUserPredictionHistory(
+          userId,
+          this.predictionHistory as unknown as Record<string, any>[]
+        );
+      } catch (err: any) {
+        console.warn('Could not sync prediction history to Firestore:', err?.message);
+      }
+    }
 
     // Check price alerts against this new prediction
     this.checkPriceAlertsInternal();
@@ -489,13 +581,24 @@ class PredictionService {
   // --- 3. DISTRICT-BASED PRICE COMPARISON ---
   getDistrictComparisons(cropName: string): DistrictPriceRecord[] {
     const cropDef = this.getCropDefinition(cropName);
-    const base = cropDef.baselinePriceLkr;
+    const liveBaseMatch = this.findLivePriceMatch(cropName);
+    const base = liveBaseMatch ? liveBaseMatch.avgPricePerKg : cropDef.baselinePriceLkr;
 
     const list: DistrictPriceRecord[] = Object.keys(DISTRICT_PRICE_MULTIPLIERS).map(dist => {
       const info = DISTRICT_PRICE_MULTIPLIERS[dist];
-      const avg = Math.round(base * info.multiplier);
-      const min = Math.round(avg * 0.88);
-      const max = Math.round(avg * 1.14);
+      const liveDistMatch = this.findLivePriceMatch(cropName, dist);
+      const avg =
+        liveDistMatch && liveDistMatch.district.toLowerCase() === dist.toLowerCase()
+          ? liveDistMatch.avgPricePerKg
+          : Math.round(base * info.multiplier);
+      const min =
+        liveDistMatch && liveDistMatch.district.toLowerCase() === dist.toLowerCase()
+          ? liveDistMatch.minPricePerKg
+          : Math.round(avg * 0.88);
+      const max =
+        liveDistMatch && liveDistMatch.district.toLowerCase() === dist.toLowerCase()
+          ? liveDistMatch.maxPricePerKg
+          : Math.round(avg * 1.14);
       return {
         district: dist,
         cropName: cropDef.name,
@@ -530,8 +633,13 @@ class PredictionService {
     timeframe: 'daily' | 'weekly' | 'monthly'
   ): { points: PriceTrendPoint[]; avgPrice: number; highestPrice: number; lowestPrice: number } {
     const cropDef = this.getCropDefinition(cropName);
+    const liveMatch = this.findLivePriceMatch(cropName, district);
     const distMultiplier = DISTRICT_PRICE_MULTIPLIERS[district]?.multiplier || 1.0;
-    const base = Math.round(cropDef.baselinePriceLkr * distMultiplier);
+    const base = liveMatch
+      ? liveMatch.district.toLowerCase() === district.toLowerCase()
+        ? liveMatch.avgPricePerKg
+        : Math.round(liveMatch.avgPricePerKg * distMultiplier)
+      : Math.round(cropDef.baselinePriceLkr * distMultiplier);
 
     let points: PriceTrendPoint[] = [];
 
@@ -572,21 +680,45 @@ class PredictionService {
   }
 
   // --- 5. BUYER OFFER EVALUATION ---
-  async evaluateBuyerOffers(cropName: string, district?: string): Promise<{
+  async evaluateBuyerOffers(
+    cropName: string,
+    district?: string,
+    userContext?: { userId?: string; role?: UserRole }
+  ): Promise<{
     fairPricePerKg: number;
     highestOffer: number;
     lowestOffer: number;
     averageOffer: number;
     evaluations: BuyerOfferEvaluation[];
   }> {
+    await this.refreshLivePrices();
     const cropDef = this.getCropDefinition(cropName);
     const distKey = district || 'Matale';
+    const liveMatch = this.findLivePriceMatch(cropName, distKey);
     const distMultiplier = DISTRICT_PRICE_MULTIPLIERS[distKey]?.multiplier || 1.0;
-    const fairPrice = Math.round(cropDef.baselinePriceLkr * distMultiplier);
+    const fairPrice = liveMatch
+      ? liveMatch.district.toLowerCase() === distKey.toLowerCase()
+        ? liveMatch.avgPricePerKg
+        : Math.round(liveMatch.avgPricePerKg * distMultiplier)
+      : Math.round(cropDef.baselinePriceLkr * distMultiplier);
     const minThreshold = Math.round(fairPrice * 0.94);
     const maxThreshold = Math.round(fairPrice * 1.06);
 
-    const allOffers = await farmerService.getAllFarmerOffers();
+    // Fetch live Firestore offers scoped by the signed-in user's role to satisfy Firestore Security Rules
+    let allOffers: any[] = [];
+    if (isLiveFirebaseConfigured() && userContext?.userId) {
+      try {
+        if (userContext.role === 'admin') {
+          allOffers = await firebaseFirestoreService.getAllOffers();
+        } else if (userContext.role === 'farmer') {
+          allOffers = await firebaseFirestoreService.getFarmerOffers(userContext.userId);
+        } else if (userContext.role === 'buyer') {
+          allOffers = await firebaseFirestoreService.getBuyerOffers(userContext.userId);
+        }
+      } catch (err: any) {
+        console.warn('Could not load Firestore offers for evaluation:', err?.message);
+      }
+    }
 
     // Matching offers for this crop
     const matchingOffers = allOffers.filter((o: any) =>
@@ -594,43 +726,43 @@ class PredictionService {
       cropDef.name.toLowerCase().includes(o.cropName.toLowerCase())
     );
 
-    // If none found in storage, synthesize realistic demo offers
+    // If no live Firestore offers exist yet for this crop, show clearly labeled reference benchmarks
     const finalOffers =
       matchingOffers.length > 0
         ? matchingOffers
         : [
             {
-              id: 'offer_demo_1',
-              buyerName: 'Lanka Fresh Supermarkets Ltd',
+              id: 'offer_ref_1',
+              buyerName: 'Supermarket Benchmark (Demo Reference)',
               cropName: cropDef.name,
               offeredPricePerKg: Math.round(fairPrice * 1.04),
               requestedQuantityKg: 2500,
               totalValueLkr: Math.round(fairPrice * 1.04) * 2500,
-              offerDate: '2026-11-23T10:00:00.000Z',
-              buyerLocation: 'Colombo 09',
-              notes: 'Cash on collection at farm gate.',
+              offerDate: new Date().toISOString(),
+              buyerLocation: 'Colombo (Reference)',
+              notes: 'Illustrative benchmark shown because no live Firestore offers match this crop yet.',
             },
             {
-              id: 'offer_demo_2',
-              buyerName: 'Dambulla Wholesale Produce Consortium',
+              id: 'offer_ref_2',
+              buyerName: 'Wholesale DEC Benchmark (Demo Reference)',
               cropName: cropDef.name,
               offeredPricePerKg: Math.round(fairPrice * 0.99),
               requestedQuantityKg: 4000,
               totalValueLkr: Math.round(fairPrice * 0.99) * 4000,
-              offerDate: '2026-11-23T08:30:00.000Z',
-              buyerLocation: 'Dambulla DEC',
-              notes: 'Full bulk payment upon scale weigh-in.',
+              offerDate: new Date().toISOString(),
+              buyerLocation: 'Dambulla DEC (Reference)',
+              notes: 'Illustrative wholesale rate reference.',
             },
             {
-              id: 'offer_demo_3',
-              buyerName: 'Southern Star Agri Traders',
+              id: 'offer_ref_3',
+              buyerName: 'Regional Collector Benchmark (Demo Reference)',
               cropName: cropDef.name,
               offeredPricePerKg: Math.round(fairPrice * 0.91),
               requestedQuantityKg: 1500,
               totalValueLkr: Math.round(fairPrice * 0.91) * 1500,
-              offerDate: '2026-11-22T14:15:00.000Z',
-              buyerLocation: 'Galle Commercial Zone',
-              notes: 'Standard market rate offer.',
+              offerDate: new Date().toISOString(),
+              buyerLocation: 'Regional (Reference)',
+              notes: 'Illustrative below-average offer for comparison.',
             },
           ];
 
@@ -678,17 +810,23 @@ class PredictionService {
   }
 
   // --- 6. PRICE ALERTS MANAGEMENT ---
-  async getPriceAlerts(): Promise<PriceAlert[]> {
-    await this.loadStorage();
+  async getPriceAlerts(userId?: string): Promise<PriceAlert[]> {
+    await this.loadStorage(userId);
     this.checkPriceAlertsInternal();
     return [...this.priceAlerts];
   }
 
-  async createPriceAlert(alertData: Omit<PriceAlert, 'id' | 'createdAt' | 'isTriggered' | 'currentEstimatedPrice'>): Promise<PriceAlert> {
-    await this.loadStorage();
+  async createPriceAlert(
+    alertData: Omit<PriceAlert, 'id' | 'createdAt' | 'isTriggered' | 'currentEstimatedPrice'>,
+    userId?: string
+  ): Promise<PriceAlert> {
+    await this.loadStorage(userId);
     const cropDef = this.getCropDefinition(alertData.cropName);
+    const liveMatch = this.findLivePriceMatch(alertData.cropName, alertData.district);
     const distMultiplier = DISTRICT_PRICE_MULTIPLIERS[alertData.district]?.multiplier || 1.0;
-    const currentPrice = Math.round(cropDef.baselinePriceLkr * distMultiplier);
+    const currentPrice = liveMatch
+      ? liveMatch.avgPricePerKg
+      : Math.round(cropDef.baselinePriceLkr * distMultiplier);
 
     const isTriggered =
       alertData.condition === 'above'
@@ -696,7 +834,7 @@ class PredictionService {
         : currentPrice <= alertData.targetPricePerKg;
 
     const newAlert: PriceAlert = {
-      id: `alert_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
+      id: `alert_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       ...alertData,
       currentEstimatedPrice: currentPrice,
       isTriggered: alertData.isEnabled && isTriggered,
@@ -705,32 +843,65 @@ class PredictionService {
 
     this.priceAlerts.unshift(newAlert);
     await AsyncStorage.setItem(STORAGE_KEY_PRICE_ALERTS, JSON.stringify(this.priceAlerts));
+    if (userId && isLiveFirebaseConfigured()) {
+      try {
+        await firebaseFirestoreService.saveUserPriceAlerts(
+          userId,
+          this.priceAlerts as unknown as Record<string, any>[]
+        );
+      } catch (err: any) {
+        console.warn('Could not sync price alerts to Firestore:', err?.message);
+      }
+    }
     return newAlert;
   }
 
-  async togglePriceAlert(id: string): Promise<PriceAlert | null> {
-    await this.loadStorage();
+  async togglePriceAlert(id: string, userId?: string): Promise<PriceAlert | null> {
+    await this.loadStorage(userId);
     const alert = this.priceAlerts.find(a => a.id === id);
     if (!alert) return null;
     alert.isEnabled = !alert.isEnabled;
     this.checkPriceAlertsInternal();
     await AsyncStorage.setItem(STORAGE_KEY_PRICE_ALERTS, JSON.stringify(this.priceAlerts));
+    if (userId && isLiveFirebaseConfigured()) {
+      try {
+        await firebaseFirestoreService.saveUserPriceAlerts(
+          userId,
+          this.priceAlerts as unknown as Record<string, any>[]
+        );
+      } catch (err: any) {
+        console.warn('Could not sync toggled alert to Firestore:', err?.message);
+      }
+    }
     return alert;
   }
 
-  async deletePriceAlert(id: string): Promise<boolean> {
-    await this.loadStorage();
+  async deletePriceAlert(id: string, userId?: string): Promise<boolean> {
+    await this.loadStorage(userId);
     const initialLen = this.priceAlerts.length;
     this.priceAlerts = this.priceAlerts.filter(a => a.id !== id);
     await AsyncStorage.setItem(STORAGE_KEY_PRICE_ALERTS, JSON.stringify(this.priceAlerts));
+    if (userId && isLiveFirebaseConfigured()) {
+      try {
+        await firebaseFirestoreService.saveUserPriceAlerts(
+          userId,
+          this.priceAlerts as unknown as Record<string, any>[]
+        );
+      } catch (err: any) {
+        console.warn('Could not sync deleted alert to Firestore:', err?.message);
+      }
+    }
     return this.priceAlerts.length < initialLen;
   }
 
   private checkPriceAlertsInternal() {
     this.priceAlerts.forEach(alert => {
       const cropDef = this.getCropDefinition(alert.cropName);
+      const liveMatch = this.findLivePriceMatch(alert.cropName, alert.district);
       const distMultiplier = DISTRICT_PRICE_MULTIPLIERS[alert.district]?.multiplier || 1.0;
-      const cur = Math.round(cropDef.baselinePriceLkr * distMultiplier);
+      const cur = liveMatch
+        ? liveMatch.avgPricePerKg
+        : Math.round(cropDef.baselinePriceLkr * distMultiplier);
       alert.currentEstimatedPrice = cur;
       if (!alert.isEnabled) {
         alert.isTriggered = false;
@@ -744,35 +915,65 @@ class PredictionService {
   }
 
   // --- 7. PREDICTION HISTORY MANAGEMENT ---
-  async getPredictionHistory(): Promise<PredictionResult[]> {
-    await this.loadStorage();
+  async getPredictionHistory(userId?: string): Promise<PredictionResult[]> {
+    await this.loadStorage(userId);
     return [...this.predictionHistory];
   }
 
-  async deletePredictionHistoryItem(id: string): Promise<boolean> {
-    await this.loadStorage();
+  async deletePredictionHistoryItem(id: string, userId?: string): Promise<boolean> {
+    await this.loadStorage(userId);
     const initLen = this.predictionHistory.length;
     this.predictionHistory = this.predictionHistory.filter(h => h.id !== id);
     await AsyncStorage.setItem(
       STORAGE_KEY_PREDICTION_HISTORY,
       JSON.stringify(this.predictionHistory)
     );
+    if (userId && isLiveFirebaseConfigured()) {
+      try {
+        await firebaseFirestoreService.saveUserPredictionHistory(
+          userId,
+          this.predictionHistory as unknown as Record<string, any>[]
+        );
+      } catch (err: any) {
+        console.warn('Could not sync deleted prediction history to Firestore:', err?.message);
+      }
+    }
     return this.predictionHistory.length < initLen;
   }
 
-  async clearPredictionHistory(): Promise<void> {
+  async clearPredictionHistory(userId?: string): Promise<void> {
     this.predictionHistory = [];
     await AsyncStorage.removeItem(STORAGE_KEY_PREDICTION_HISTORY);
+    if (userId && isLiveFirebaseConfigured()) {
+      try {
+        await firebaseFirestoreService.saveUserPredictionHistory(userId, []);
+      } catch (err: any) {
+        console.warn('Could not clear prediction history in Firestore:', err?.message);
+      }
+    }
   }
 
-  // --- 8. HISTORICAL RECORDED PRICES (Search & Filter) ---
+  // --- 8. HISTORICAL RECORDED PRICES (Live Firestore + Demo Baseline Audit) ---
   getRecordedHistoricalPrices(params?: {
     cropName?: string;
     district?: string;
     searchQuery?: string;
     sortBy?: 'date_desc' | 'price_asc' | 'price_desc';
   }): RecordedHistoricalPrice[] {
-    let result = [...this.historicalPrices];
+    const liveAsHistorical: RecordedHistoricalPrice[] = this.liveCropPrices.map(p => ({
+      id: `fs_${p.id}`,
+      cropName: p.cropName,
+      category: p.category,
+      district: p.district,
+      recordedDate: p.recordedDate,
+      marketPricePerKg: p.avgPricePerKg,
+      minPricePerKg: p.minPricePerKg,
+      maxPricePerKg: p.maxPricePerKg,
+      dataSource: p.sourceReference || 'Firestore Admin Benchmark',
+      isVerifiedGovt: Boolean(p.isVerifiedGovt),
+    }));
+
+    let result = [...liveAsHistorical, ...this.historicalPrices];
 
     if (params?.cropName) {
       result = result.filter(r =>

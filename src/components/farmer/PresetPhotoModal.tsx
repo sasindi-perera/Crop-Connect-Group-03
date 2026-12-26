@@ -3,12 +3,12 @@ import {
   View,
   Text,
   Modal,
-  SafeAreaView,
   TouchableOpacity,
   FlatList,
   Image,
   StyleSheet,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { SRI_LANKAN_CROP_PRESETS } from '../../constants/crops';
 import { Colors } from '../../constants/theme';
