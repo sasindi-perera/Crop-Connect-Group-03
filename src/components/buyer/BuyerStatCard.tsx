@@ -20,30 +20,20 @@ export const BuyerStatCard: React.FC<BuyerStatCardProps> = ({
   variant = 'green',
   onPress,
 }) => {
-  let iconBg = '#EAF6F0';
-  let iconColor: string = Colors.secondary;
-  let borderColor = '#E2E8DE';
+  let iconColor: string = Colors.primary;
 
   if (variant === 'orange') {
-    iconBg = '#FEF4E8';
     iconColor = Colors.orangeDark;
-    borderColor = '#FCD7A8';
   } else if (variant === 'blue') {
-    iconBg = '#EBF3FB';
     iconColor = Colors.info;
-    borderColor = '#BFDBFE';
   } else if (variant === 'purple') {
-    iconBg = '#F3E8FF';
-    iconColor = '#7C3AED';
-    borderColor = '#DDD6FE';
+    iconColor = '#5B4B8A';
   }
 
   const Content = (
-    <View style={[styles.card, Shadows.small, { borderColor }]}>
+    <View style={[styles.card, Shadows.small]}>
       <View style={styles.topRow}>
-        <View style={[styles.iconBox, { backgroundColor: iconBg }]}>
-          <Ionicons name={iconName} size={18} color={iconColor} />
-        </View>
+        <Ionicons name={iconName} size={18} color={iconColor} />
         <Text style={styles.valueText}>{value}</Text>
       </View>
 
@@ -56,7 +46,7 @@ export const BuyerStatCard: React.FC<BuyerStatCardProps> = ({
 
   if (onPress) {
     return (
-      <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={styles.wrapper}>
+      <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={styles.wrapper}>
         {Content}
       </TouchableOpacity>
     );
@@ -71,9 +61,10 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: Colors.white,
-    padding: 12,
-    borderRadius: 14,
+    padding: 13,
+    borderRadius: 12,
     borderWidth: 1,
+    borderColor: Colors.border,
   },
   topRow: {
     flexDirection: 'row',
@@ -81,26 +72,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 6,
   },
-  iconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   valueText: {
     fontSize: 20,
-    fontWeight: '900',
-    color: Colors.textDark,
-  },
-  labelText: {
-    fontSize: 11,
     fontWeight: '700',
     color: Colors.textDark,
   },
+  labelText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textDark,
+  },
   subtitleText: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
-    marginTop: 1,
+    marginTop: 2,
   },
 });

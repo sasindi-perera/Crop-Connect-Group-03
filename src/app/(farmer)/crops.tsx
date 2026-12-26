@@ -19,12 +19,12 @@ import { Colors } from '../../constants/theme';
 import { CropCard } from '../../components/farmer/CropCard';
 import { CropStatus } from '../../types/farmer';
 
-const STATUS_FILTERS: (CropStatus | 'All')[] = [
-  'All',
-  'Active',
-  'Rescue Alert',
-  'Under Offer',
-  'Sold',
+const STATUS_TABS: { key: CropStatus | 'All'; label: string }[] = [
+  { key: 'All', label: 'All' },
+  { key: 'Active', label: 'Active' },
+  { key: 'Rescue Alert', label: 'Rescue' },
+  { key: 'Under Offer', label: 'Offers' },
+  { key: 'Sold', label: 'Sold' },
 ];
 
 export default function MyCropsScreen() {
@@ -36,6 +36,14 @@ export default function MyCropsScreen() {
   const [selectedStatus, setSelectedStatus] = useState<CropStatus | 'All'>('All');
   const [refreshing, setRefreshing] = useState(false);
   const [isSeeding, setIsSeeding] = useState(false);
+
+  const activeCount = crops.filter(c => c.status === 'Active' || c.status === 'Rescue Alert').length;
+  const totalOffers = crops.reduce((sum, c) => sum + (c.offersCount || 0), 0);
+  const totalKg = crops.reduce((sum, c) => sum + (c.quantityKg || 0), 0);
+  const stockDisplay = totalKg >= 1000 ? `${(totalKg / 1000).toFixed(1)} t` : `${totalKg.toLocaleString()} kg`;
+
+  const getTabCount = (key: CropStatus | 'All') =>
+    key === 'All' ? crops.length : crops.filter(c => c.status === key).length;
 
   const handleSeedListings = async () => {
     if (!user) {
@@ -74,79 +82,65 @@ export default function MyCropsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
+      {/* Top Bar */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>My Crop Listings</Text>
-          <Text style={styles.subtitle}>
-            {crops.length} {crops.length === 1 ? 'batch' : 'batches'} listed on island-wide marketplace
-          </Text>
-        </View>
-
+        <Text style={styles.title}>My crops</Text>
         <TouchableOpacity
           style={styles.addBtn}
           onPress={() => router.push('/farmer/crop-add' as any)}
           activeOpacity={0.8}
         >
-          <Ionicons name="add" size={18} color={Colors.white} />
-          <Text style={styles.addBtnText}>Add Crop</Text>
+          <Ionicons name="add" size={16} color={Colors.white} />
+          <Text style={styles.addBtnText}>Add crop</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Search and Filters */}
-      <View style={styles.filterSection}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search" size={17} color={Colors.textMuted} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search crop name, category, district..."
-            placeholderTextColor={Colors.textMuted}
-            value={search}
-            onChangeText={setSearch}
-          />
-          {search ? (
-            <TouchableOpacity onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={16} color={Colors.textMuted} />
-            </TouchableOpacity>
-          ) : null}
+      {/* Inventory Summary Strip */}
+      <View style={styles.summaryStrip}>
+        <View style={styles.summaryCell}>
+          <Text style={styles.summaryValue}>{activeCount}</Text>
+          <Text style={styles.summaryLabel}>Live lots</Text>
         </View>
+        <View style={styles.summaryDivider} />
+        <View style={styles.summaryCell}>
+          <Text style={styles.summaryValue}>{totalOffers}</Text>
+          <Text style={styles.summaryLabel}>Offers</Text>
+        </View>
+        <View style={styles.summaryDivider} />
+        <View style={styles.summaryCell}>
+          <Text style={styles.summaryValue}>{stockDisplay}</Text>
+          <Text style={styles.summaryLabel}>Total stock</Text>
+        </View>
+      </View>
 
-        {/* Status Horizontal Tabs */}
+      {/* Underline Status Tabs */}
+      <View style={styles.tabBar}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.statusChipsRow}
+          contentContainerStyle={styles.tabRow}
         >
-          {STATUS_FILTERS.map(status => {
-            const isSelected = selectedStatus === status;
+          {STATUS_TABS.map(tab => {
+            const isSelected = selectedStatus === tab.key;
+            const count = getTabCount(tab.key);
             return (
               <TouchableOpacity
-                key={status}
-                style={[
-                  styles.statusChip,
-                  isSelected && styles.statusChipSelected,
-                  status === 'Rescue Alert' && styles.statusChipRescue,
-                  isSelected && status === 'Rescue Alert' && styles.statusChipRescueSelected,
-                ]}
-                onPress={() => setSelectedStatus(status)}
+                key={tab.key}
+                style={[styles.tabItem, isSelected && styles.tabItemActive]}
+                onPress={() => setSelectedStatus(tab.key)}
                 activeOpacity={0.7}
               >
-                {status === 'Rescue Alert' && (
-                  <Ionicons
-                    name="flash"
-                    size={11}
-                    color={isSelected ? Colors.white : Colors.error}
-                    style={{ marginRight: 3 }}
-                  />
-                )}
                 <Text
                   style={[
-                    styles.statusChipText,
-                    isSelected && styles.statusChipTextSelected,
-                    status === 'Rescue Alert' && !isSelected && { color: Colors.error },
+                    styles.tabLabel,
+                    isSelected && styles.tabLabelActive,
+                    tab.key === 'Rescue Alert' && !isSelected && count > 0 && { color: '#B42318' },
                   ]}
                 >
-                  {status}
+                  {tab.label}
+                </Text>
+                <Text style={[styles.tabCount, isSelected && styles.tabCountActive]}>
+                  {count}
                 </Text>
               </TouchableOpacity>
             );
@@ -160,20 +154,42 @@ export default function MyCropsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
+        {/* Search Bar */}
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={16} color={Colors.textMuted} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search by crop, category, or district"
+            placeholderTextColor={Colors.textMuted}
+            value={search}
+            onChangeText={setSearch}
+          />
+          {search ? (
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              <Ionicons name="close-circle" size={16} color={Colors.textMuted} />
+            </TouchableOpacity>
+          ) : null}
+        </View>
+
         {filteredCrops.length > 0 ? (
-          filteredCrops.map(crop => (
-            <CropCard key={crop.id} crop={crop} onDelete={deleteCrop} />
-          ))
+          <>
+            <Text style={styles.resultMeta}>
+              Showing {filteredCrops.length} {filteredCrops.length === 1 ? 'listing' : 'listings'}
+            </Text>
+            {filteredCrops.map(crop => (
+              <CropCard key={crop.id} crop={crop} onDelete={deleteCrop} />
+            ))}
+          </>
         ) : (
           <View style={styles.emptyContainer}>
-            <View style={styles.emptyIconBox}>
-              <Ionicons name="leaf-outline" size={36} color={Colors.textMuted} />
-            </View>
-            <Text style={styles.emptyTitle}>No matching listings</Text>
+            <Ionicons name="leaf-outline" size={30} color={Colors.textMuted} style={{ marginBottom: 6 }} />
+            <Text style={styles.emptyTitle}>
+              {search || selectedStatus !== 'All' ? 'No matching listings' : 'No crops listed yet'}
+            </Text>
             <Text style={styles.emptySubtitle}>
               {search || selectedStatus !== 'All'
-                ? 'Try clearing your filters or search keywords.'
-                : 'You have not added any harvest batches yet.'}
+                ? 'Try clearing your search or switching status tabs.'
+                : 'Add your first harvest batch to start receiving offers from buyers.'}
             </Text>
 
             <TouchableOpacity
@@ -182,19 +198,18 @@ export default function MyCropsScreen() {
               activeOpacity={0.8}
             >
               <Ionicons name="add" size={16} color={Colors.white} />
-              <Text style={styles.emptyAddBtnText}>Add New Crop Listing</Text>
+              <Text style={styles.emptyAddBtnText}>Add listing</Text>
             </TouchableOpacity>
 
             {crops.length === 0 && user?.role === 'farmer' && (
               <TouchableOpacity
-                style={[styles.emptyAddBtn, { backgroundColor: Colors.secondary, marginTop: 10, opacity: isSeeding ? 0.6 : 1 }]}
+                style={[styles.emptyOutlineBtn, isSeeding && { opacity: 0.6 }]}
                 onPress={handleSeedListings}
                 disabled={isSeeding}
-                activeOpacity={0.8}
+                activeOpacity={0.75}
               >
-                <Ionicons name="cloud-upload-outline" size={16} color={Colors.white} />
-                <Text style={styles.emptyAddBtnText}>
-                  {isSeeding ? 'Adding...' : 'Load 2 Sample Lots to Firestore'}
+                <Text style={styles.emptyOutlineBtnText}>
+                  {isSeeding ? 'Adding sample lots...' : 'Add 2 sample listings'}
                 </Text>
               </TouchableOpacity>
             )}
@@ -214,21 +229,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingTop: 12,
+    paddingBottom: 10,
     backgroundColor: Colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 22,
+    fontWeight: '700',
     color: Colors.textDark,
-  },
-  subtitle: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    marginTop: 2,
+    letterSpacing: -0.3,
   },
   addBtn: {
     flexDirection: 'row',
@@ -237,87 +247,114 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   addBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
     color: Colors.white,
   },
-  filterSection: {
+  summaryStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: Colors.white,
-    paddingHorizontal: 20,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    paddingHorizontal: 18,
+    paddingTop: 6,
+    paddingBottom: 14,
+  },
+  summaryCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  summaryValue: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: Colors.textDark,
+  },
+  summaryLabel: {
+    fontSize: 11.5,
+    color: Colors.textMuted,
+    marginTop: 2,
+    fontWeight: '500',
+  },
+  summaryDivider: {
+    width: StyleSheet.hairlineWidth,
+    height: 26,
+    backgroundColor: Colors.border,
+  },
+  tabBar: {
+    backgroundColor: Colors.white,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+  },
+  tabRow: {
+    paddingHorizontal: 18,
+    gap: 20,
+  },
+  tabItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 11,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  tabItemActive: {
+    borderBottomColor: Colors.primary,
+  },
+  tabLabel: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: Colors.textSecondary,
+  },
+  tabLabelActive: {
+    fontWeight: '700',
+    color: Colors.textDark,
+  },
+  tabCount: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: Colors.textMuted,
+  },
+  tabCountActive: {
+    color: Colors.primary,
+    fontWeight: '600',
+  },
+  listContainer: {
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 36,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.background,
-    borderRadius: 12,
+    backgroundColor: Colors.white,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
     paddingHorizontal: 12,
     height: 42,
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 13.5,
     color: Colors.textDark,
   },
-  statusChipsRow: {
-    gap: 8,
-    paddingVertical: 2,
-  },
-  statusChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.background,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  statusChipSelected: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  statusChipRescue: {
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FEF2F2',
-  },
-  statusChipRescueSelected: {
-    backgroundColor: Colors.error,
-    borderColor: Colors.error,
-  },
-  statusChipText: {
+  resultMeta: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
-  statusChipTextSelected: {
-    color: Colors.white,
-  },
-  listContainer: {
-    padding: 20,
-    paddingBottom: 36,
+    color: Colors.textMuted,
+    fontWeight: '500',
+    marginBottom: 10,
   },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 48,
+    paddingVertical: 52,
+    paddingHorizontal: 20,
     gap: 6,
-  },
-  emptyIconBox: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: '#EAF6F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
   },
   emptyTitle: {
     fontSize: 16,
@@ -329,21 +366,35 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     textAlign: 'center',
     maxWidth: 260,
-    lineHeight: 18,
+    lineHeight: 19,
     marginBottom: 14,
   },
   emptyAddBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.secondary,
+    backgroundColor: Colors.primary,
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 8,
   },
   emptyAddBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 13.5,
+    fontWeight: '600',
     color: Colors.white,
+  },
+  emptyOutlineBtn: {
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: '#D5DDD3',
+    backgroundColor: Colors.white,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 8,
+  },
+  emptyOutlineBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
 });

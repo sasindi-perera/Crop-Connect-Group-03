@@ -50,8 +50,13 @@ export interface AgriMarketCentre {
   name: string;
   type: 'Dedicated Economic Centre' | 'Wholesale Terminal' | 'Agrarian Service Centre';
   district: string;
+  province?: string;
+  town?: string;
+  address?: string;
   coords: GeoCoordinates;
   operatingHours: string;
   keyCommodities: string[];
   contactPhone: string;
+  managedBy?: string;
+  isRegisteredGovt?: boolean;
 }

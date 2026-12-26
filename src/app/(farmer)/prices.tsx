@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -13,17 +14,16 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Shadows } from '../../constants/theme';
+import { getCropImage } from '../../constants/crops';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
 import { SelectModal } from '../../components/common/SelectModal';
 import { SRI_LANKAN_DISTRICTS } from '../../constants/districts';
-import { useAuth } from '../../context/AuthContext';
 import { usePrediction } from '../../context/PredictionContext';
 import { CropQualityGrade, PredictionResult } from '../../types/prediction';
 
 export default function AIFairPriceScreen() {
   const router = useRouter();
-  const { user } = useAuth();
   const {
     supportedCrops,
     activePrediction,
@@ -93,20 +93,16 @@ export default function AIFairPriceScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>AI Fair-Price System</Text>
-          <Text style={styles.headerSubtitle}>
-            Welcome, {user?.name || 'Farmer'} • Agricultural Market Intelligence
-          </Text>
-        </View>
+        <Text style={styles.headerTitle}>Prices</Text>
 
         <View style={styles.headerActionRow}>
           <TouchableOpacity
             style={styles.headerIconBtn}
             onPress={() => router.push('/prices/alerts' as any)}
             activeOpacity={0.7}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           >
-            <Ionicons name="notifications-outline" size={20} color={Colors.primary} />
+            <Ionicons name="notifications-outline" size={19} color={Colors.textDark} />
             {priceAlerts.some(a => a.isTriggered) && <View style={styles.alertDot} />}
           </TouchableOpacity>
 
@@ -114,8 +110,9 @@ export default function AIFairPriceScreen() {
             style={styles.headerIconBtn}
             onPress={() => router.push('/prices/prediction-history' as any)}
             activeOpacity={0.7}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           >
-            <Ionicons name="time-outline" size={20} color={Colors.primary} />
+            <Ionicons name="time-outline" size={19} color={Colors.textDark} />
             {predictionHistory.length > 0 && (
               <View style={styles.badgeSmall}>
                 <Text style={styles.badgeSmallText}>{predictionHistory.length}</Text>
@@ -123,6 +120,53 @@ export default function AIFairPriceScreen() {
             )}
           </TouchableOpacity>
         </View>
+      </View>
+
+      {/* Quick Tools Horizontal Strip */}
+      <View style={styles.toolBar}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.toolScroll}
+        >
+          <TouchableOpacity
+            style={styles.toolPill}
+            onPress={() => router.push('/prices/district-comparison' as any)}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="git-compare-outline" size={14} color={Colors.primary} />
+            <Text style={styles.toolPillText}>Districts</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.toolPill}
+            onPress={() => router.push('/prices/offer-comparison' as any)}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="pricetags-outline" size={14} color={Colors.primary} />
+            <Text style={styles.toolPillText}>Offers</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.toolPill}
+            onPress={() => router.push('/prices/history' as any)}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="trending-up-outline" size={14} color={Colors.primary} />
+            <Text style={styles.toolPillText}>Trends</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.toolPill}
+            onPress={() => router.push('/prices/alerts' as any)}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="notifications-outline" size={14} color={Colors.primary} />
+            <Text style={styles.toolPillText}>
+              Alerts{priceAlerts.length > 0 ? ` (${priceAlerts.length})` : ''}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
       </View>
 
       <KeyboardAvoidingView
@@ -134,85 +178,20 @@ export default function AIFairPriceScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Important Transparent Disclaimer */}
-          <View style={styles.disclaimerCard}>
-            <View style={styles.disclaimerIconBox}>
-              <Ionicons name="information-circle" size={20} color="#B45309" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.disclaimerTitle}>Transparency Notice & Disclaimer</Text>
-              <Text style={styles.disclaimerText}>
-                Predictions are rule-based heuristic estimates benchmarked from terminal wholesale data
-                (Dambulla & Manning markets). They serve as negotiation guidance and are not guaranteed sales prices.
-              </Text>
-            </View>
-          </View>
-
-          {/* Quick Action Hub */}
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Market Intelligence Hub</Text>
-          </View>
-
-          <View style={styles.quickNavGrid}>
-            <TouchableOpacity
-              style={[styles.quickNavCard, Shadows.card]}
-              onPress={() => router.push('/prices/district-comparison' as any)}
-              activeOpacity={0.8}
-            >
-              <View style={[styles.quickNavIcon, { backgroundColor: '#EAF6F0' }]}>
-                <Ionicons name="git-compare" size={18} color={Colors.secondary} />
-              </View>
-              <Text style={styles.quickNavTitle}>District Comparison</Text>
-              <Text style={styles.quickNavSub}>Compare 12 districts</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.quickNavCard, Shadows.card]}
-              onPress={() => router.push('/prices/offer-comparison' as any)}
-              activeOpacity={0.8}
-            >
-              <View style={[styles.quickNavIcon, { backgroundColor: '#FEF3C7' }]}>
-                <Ionicons name="pricetags" size={18} color="#D97706" />
-              </View>
-              <Text style={styles.quickNavTitle}>Buyer Offers</Text>
-              <Text style={styles.quickNavSub}>Evaluate price fairness</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.quickNavCard, Shadows.card]}
-              onPress={() => router.push('/prices/history' as any)}
-              activeOpacity={0.8}
-            >
-              <View style={[styles.quickNavIcon, { backgroundColor: '#E0F2FE' }]}>
-                <Ionicons name="trending-up" size={18} color="#0284C7" />
-              </View>
-              <Text style={styles.quickNavTitle}>Price Trends</Text>
-              <Text style={styles.quickNavSub}>Daily & monthly curves</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.quickNavCard, Shadows.card]}
-              onPress={() => router.push('/prices/alerts' as any)}
-              activeOpacity={0.8}
-            >
-              <View style={[styles.quickNavIcon, { backgroundColor: '#FEE2E2' }]}>
-                <Ionicons name="notifications" size={18} color="#DC2626" />
-              </View>
-              <Text style={styles.quickNavTitle}>Price Alerts</Text>
-              <Text style={styles.quickNavSub}>{priceAlerts.length} configured</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Current Selected Crop Snapshot Card */}
+          {/* Lead Estimate Snapshot */}
           {result && (
-            <View style={[styles.snapshotCard, Shadows.card]}>
+            <View style={[styles.snapshotCard, Shadows.small]}>
               <View style={styles.snapshotTopRow}>
-                <View>
-                  <Text style={styles.snapshotCropName}>
-                    {result.cropName} • {result.district}
+                <Image
+                  source={{ uri: getCropImage(result.cropName) }}
+                  style={styles.snapshotCropImg}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.snapshotCropName} numberOfLines={1}>
+                    {result.cropName}
                   </Text>
                   <Text style={styles.snapshotDate}>
-                    Last Updated: {new Date(result.predictionDate).toLocaleDateString()}
+                    {result.district} · {result.quality} grade
                   </Text>
                 </View>
 
@@ -222,9 +201,9 @@ export default function AIFairPriceScreen() {
                     {
                       backgroundColor:
                         result.trend === 'increasing'
-                          ? '#DCFCE7'
+                          ? '#EAF6F0'
                           : result.trend === 'decreasing'
-                          ? '#FEE2E2'
+                          ? '#FEF2F2'
                           : '#FEF3C7',
                     },
                   ]}
@@ -232,12 +211,12 @@ export default function AIFairPriceScreen() {
                   <Ionicons
                     name={
                       result.trend === 'increasing'
-                        ? 'trending-up'
+                        ? 'arrow-up'
                         : result.trend === 'decreasing'
-                        ? 'trending-down'
+                        ? 'arrow-down'
                         : 'remove'
                     }
-                    size={14}
+                    size={12}
                     color={
                       result.trend === 'increasing'
                         ? '#15803D'
@@ -259,14 +238,14 @@ export default function AIFairPriceScreen() {
                       },
                     ]}
                   >
-                    {result.trend.toUpperCase()} ({result.trendPercentage}%)
+                    {result.trendPercentage}%
                   </Text>
                 </View>
               </View>
 
               <View style={styles.snapshotPriceRow}>
                 <View>
-                  <Text style={styles.snapshotPriceLabel}>Estimated Fair Farmgate Price</Text>
+                  <Text style={styles.snapshotPriceLabel}>Estimated fair rate</Text>
                   <Text style={styles.snapshotPriceVal}>
                     LKR {result.estimatedPricePerKg}
                     <Text style={styles.snapshotPriceUnit}> /kg</Text>
@@ -274,57 +253,81 @@ export default function AIFairPriceScreen() {
                 </View>
 
                 <View style={styles.snapshotRangeBox}>
-                  <Text style={styles.snapshotRangeLabel}>Expected Range</Text>
-                  <Text style={styles.snapshotRangeVal}>
-                    LKR {result.minExpectedPrice} - {result.maxExpectedPrice}
+                  <Text style={styles.snapshotRangeLabel}>
+                    {result.quantityKg.toLocaleString()} kg batch
+                  </Text>
+                  <Text style={styles.snapshotTotalVal}>
+                    LKR {result.estimatedTotalValue.toLocaleString()}
                   </Text>
                 </View>
               </View>
+
+              {/* Dynamic Range Bar */}
+              <View style={styles.rangeBarContainer}>
+                <View style={styles.rangeTrack}>
+                  <View
+                    style={[
+                      styles.rangeThumb,
+                      {
+                        left: `${Math.min(
+                          92,
+                          Math.max(
+                            8,
+                            result.maxExpectedPrice > result.minExpectedPrice
+                              ? ((result.estimatedPricePerKg - result.minExpectedPrice) /
+                                  (result.maxExpectedPrice - result.minExpectedPrice)) *
+                                  100
+                              : 50
+                          )
+                        )}%`,
+                      },
+                    ]}
+                  />
+                </View>
+                <View style={styles.rangeLabelsRow}>
+                  <Text style={styles.rangeLabelText}>Min {result.minExpectedPrice}</Text>
+                  <Text style={styles.rangeLabelCenter}>
+                    Suggest {result.suggestedSellingPrice}/kg
+                  </Text>
+                  <Text style={styles.rangeLabelText}>Max {result.maxExpectedPrice}</Text>
+                </View>
+              </View>
+
+              <Text style={styles.estimateNote}>
+                Rule-based estimate from demo & reference wholesale rates — not a guaranteed selling price.
+              </Text>
             </View>
           )}
 
-          {/* Price Prediction Form Card */}
-          <View style={[styles.formCard, Shadows.card]}>
-            <View style={styles.formHeaderRow}>
-              <View style={styles.formIconCircle}>
-                <Ionicons name="sparkles" size={18} color={Colors.orange} />
-              </View>
-              <View>
-                <Text style={styles.formTitle}>Price Prediction Form</Text>
-                <Text style={styles.formSubtitle}>Configure parameters for farmgate valuation</Text>
-              </View>
-            </View>
+          {/* Calculator Form */}
+          <View style={[styles.formCard, Shadows.small]}>
+            <Text style={styles.formTitle}>Check another lot</Text>
 
-            {/* Crop Selector */}
             <SelectModal
-              label="Select Crop"
+              label="Crop"
               value={selectedCrop}
               options={cropOptions}
               onSelect={setSelectedCrop}
               iconName="leaf-outline"
             />
 
-            {/* District Selector */}
             <SelectModal
-              label="Select District"
+              label="District"
               value={selectedDistrict}
               options={districtOptions}
               onSelect={setSelectedDistrict}
               iconName="location-outline"
             />
 
-            {/* Harvest Volume Input */}
             <Input
-              label="Available Harvest Quantity (kg)"
+              label="Quantity (kg)"
               placeholder="e.g. 1500"
               value={quantity}
               onChangeText={setQuantity}
               keyboardType="numeric"
               iconName="cube-outline"
-              helperText="Bulk lots qualify for transport clearance adjustments."
             />
 
-            {/* Volume Quick Chips */}
             <View style={styles.chipsRow}>
               {['500', '1000', '2500', '5000'].map(chip => (
                 <TouchableOpacity
@@ -334,49 +337,38 @@ export default function AIFairPriceScreen() {
                   activeOpacity={0.7}
                 >
                   <Text style={[styles.chipText, quantity === chip && styles.chipTextActive]}>
-                    {parseInt(chip).toLocaleString()} kg
+                    {parseInt(chip, 10).toLocaleString()} kg
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
 
-            {/* Crop Quality Grade Selector */}
-            <Text style={styles.fieldLabel}>Crop Quality Grade</Text>
-            <View style={styles.qualityRow}>
+            {/* Clean Segmented Quality Control */}
+            <Text style={styles.fieldLabel}>Quality grade</Text>
+            <View style={styles.segmentedTrack}>
               {(['Standard', 'Good', 'Premium'] as CropQualityGrade[]).map(q => {
                 const isSelected = quality === q;
-                const multiplierHint = q === 'Premium' ? '+18%' : q === 'Good' ? '+8%' : 'Base';
+                const hint = q === 'Premium' ? '+18%' : q === 'Good' ? '+8%' : 'Base';
                 return (
                   <TouchableOpacity
                     key={q}
-                    style={[styles.qualityBtn, isSelected && styles.qualityBtnActive]}
+                    style={[styles.segmentBtn, isSelected && styles.segmentBtnActive]}
                     onPress={() => setQuality(q)}
-                    activeOpacity={0.7}
+                    activeOpacity={0.75}
                   >
-                    <Ionicons
-                      name={
-                        q === 'Premium'
-                          ? 'ribbon'
-                          : q === 'Good'
-                          ? 'checkmark-circle'
-                          : 'radio-button-on'
-                      }
-                      size={16}
-                      color={isSelected ? Colors.white : Colors.textSecondary}
-                    />
-                    <Text style={[styles.qualityText, isSelected && styles.qualityTextActive]}>
+                    <Text style={[styles.segmentText, isSelected && styles.segmentTextActive]}>
                       {q}
                     </Text>
-                    <Text style={[styles.qualitySub, isSelected && styles.qualitySubActive]}>
-                      {multiplierHint}
+                    <Text style={[styles.segmentHint, isSelected && styles.segmentHintActive]}>
+                      {hint}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
 
-            {/* Expected Harvest Date */}
-            <Text style={styles.fieldLabel}>Expected Harvest Date</Text>
+            {/* Harvest Date */}
+            <Text style={styles.fieldLabel}>When harvesting</Text>
             <View style={styles.chipsRow}>
               {['Today', 'In 3 Days', 'Next Week', 'In 2 Weeks'].map(d => (
                 <TouchableOpacity
@@ -392,171 +384,48 @@ export default function AIFairPriceScreen() {
               ))}
             </View>
 
-            {/* Predict Button */}
             <Button
-              title="Predict Fair Price"
+              title="Update estimate"
               variant="primary"
               size="large"
               isLoading={isPredicting}
-              iconName="flash"
-              iconPosition="left"
               onPress={handleCalculate}
-              style={{ marginTop: 16 }}
+              style={{ marginTop: 12 }}
             />
           </View>
 
-          {/* Prediction Result Breakdown Card */}
-          {result && (
-            <View style={[styles.resultCard, Shadows.card]}>
-              <View style={styles.resultHeaderRow}>
-                <View>
-                  <Text style={styles.resultBadge}>VALUATION RESULT</Text>
-                  <Text style={styles.resultCropTitle}>
-                    {result.cropName} ({result.quality} Grade)
-                  </Text>
-                </View>
-                <View style={styles.resultTag}>
-                  <Text style={styles.resultTagText}>{result.district}</Text>
-                </View>
-              </View>
-
-              <View style={styles.resultMainBox}>
-                <View style={styles.resultPriceCol}>
-                  <Text style={styles.resultPriceLabel}>Estimated Fair Price</Text>
-                  <Text style={styles.resultPriceNumber}>
-                    LKR {result.estimatedPricePerKg}
-                    <Text style={styles.resultPricePerKg}> /kg</Text>
-                  </Text>
-                  <Text style={styles.resultSuggested}>
-                    Suggested Selling: LKR {result.suggestedSellingPrice} /kg
-                  </Text>
-                </View>
-
-                <View style={styles.resultDivider} />
-
-                <View style={styles.resultValCol}>
-                  <Text style={styles.resultPriceLabel}>Total Batch Value</Text>
-                  <Text style={styles.resultTotalNumber}>
-                    LKR {result.estimatedTotalValue.toLocaleString()}
-                  </Text>
-                  <Text style={styles.resultQty}>For {result.quantityKg.toLocaleString()} kg</Text>
-                </View>
-              </View>
-
-              {/* Range Indicator */}
-              <View style={styles.rangeBarContainer}>
-                <View style={styles.rangeLabelsRow}>
-                  <Text style={styles.rangeLabelText}>Min: LKR {result.minExpectedPrice}</Text>
-                  <Text style={styles.rangeLabelCenter}>Fair: LKR {result.estimatedPricePerKg}</Text>
-                  <Text style={styles.rangeLabelText}>Max: LKR {result.maxExpectedPrice}</Text>
-                </View>
-                <View style={styles.rangeTrack}>
-                  <View style={styles.rangeFill} />
-                  <View style={styles.rangeThumb} />
-                </View>
-              </View>
-
-              {/* Multi-Factor Impact Breakdown */}
-              <View style={styles.factorsSection}>
-                <Text style={styles.factorsTitle}>Calculation Impact Factors</Text>
-                {result.factors.map((factor, idx) => (
-                  <View key={idx} style={styles.factorRow}>
-                    <View
-                      style={[
-                        styles.factorDot,
-                        {
-                          backgroundColor:
-                            factor.impact === 'positive'
-                              ? '#16A34A'
-                              : factor.impact === 'negative'
-                              ? '#DC2626'
-                              : '#64748B',
-                        },
-                      ]}
-                    />
-                    <View style={{ flex: 1 }}>
-                      <View style={styles.factorTop}>
-                        <Text style={styles.factorName}>{factor.name}</Text>
-                        <Text style={styles.factorMultiplier}>{factor.multiplierText}</Text>
-                      </View>
-                      <Text style={styles.factorDesc}>{factor.description}</Text>
-                    </View>
+          {/* Breakdown of Estimate Factors */}
+          {result && result.factors.length > 0 && (
+            <View style={[styles.breakdownCard, Shadows.small]}>
+              <Text style={styles.breakdownTitle}>What shaped this estimate</Text>
+              {result.factors.map((factor, idx) => (
+                <View
+                  key={idx}
+                  style={[
+                    styles.factorRow,
+                    idx === result.factors.length - 1 && { borderBottomWidth: 0, paddingBottom: 0 },
+                  ]}
+                >
+                  <View style={{ flex: 1, paddingRight: 10 }}>
+                    <Text style={styles.factorName}>{factor.name}</Text>
+                    <Text style={styles.factorDesc}>{factor.description}</Text>
                   </View>
-                ))}
-              </View>
-
-              {/* Confidence & Source Info */}
-              <View style={styles.sourceFooter}>
-                <Ionicons name="shield-checkmark" size={14} color={Colors.primary} />
-                <Text style={styles.sourceText}>
-                  {result.confidenceIndicator} • Source: {result.sourceBaseline}
-                </Text>
-              </View>
+                  <Text
+                    style={[
+                      styles.factorMultiplier,
+                      factor.impact === 'positive' && { color: '#15803D' },
+                      factor.impact === 'negative' && { color: '#B42318' },
+                    ]}
+                  >
+                    {factor.multiplierText}
+                  </Text>
+                </View>
+              ))}
+              <Text style={styles.sourceText}>
+                {result.confidenceIndicator} · {result.sourceBaseline}
+              </Text>
             </View>
           )}
-
-          {/* AI Explanation Section: 7 Key Market Drivers */}
-          <View style={[styles.explanationCard, Shadows.card]}>
-            <View style={styles.explanationHeaderRow}>
-              <View style={[styles.formIconCircle, { backgroundColor: '#EAF6F0' }]}>
-                <Ionicons name="bulb-outline" size={18} color={Colors.secondary} />
-              </View>
-              <View>
-                <Text style={styles.explanationTitle}>How Crop Prices Are Estimated</Text>
-                <Text style={styles.explanationSubtitle}>
-                  Transparent rules governing Sri Lankan agricultural valuations
-                </Text>
-              </View>
-            </View>
-
-            {[
-              {
-                title: '1. Crop Type & Variety',
-                text: 'High-demand staples (e.g. Big Onions, Green Chillies) fluctuate more dynamically than long-shelf items.',
-                icon: 'nutrition-outline',
-              },
-              {
-                title: '2. District Logistics Corridor',
-                text: 'Consuming urban hubs (Colombo, Gampaha) include transit fuel premiums (+8-12%) compared to farmgate producing districts.',
-                icon: 'trail-sign-outline',
-              },
-              {
-                title: '3. Available Harvest Volume',
-                text: 'Large commercial volume (>2,500kg) incurs wholesale lot clearance rates, while small batches retail higher.',
-                icon: 'cube-outline',
-              },
-              {
-                title: '4. Harvest Quality Grading',
-                text: 'Sorted premium crops without pest defects or bruising attract +15-20% higher pricing from institutional supermarket chains.',
-                icon: 'ribbon-outline',
-              },
-              {
-                title: '5. Historical Market Trends',
-                text: '14-day rolling price trends from Dambulla and Manning markets anchor our price elasticity model.',
-                icon: 'stats-chart-outline',
-              },
-              {
-                title: '6. Seasonal Cycles (Maha vs Yala)',
-                text: 'Monsoon transitions impact crop arrivals, supply bottlenecks, and farmgate reserve values.',
-                icon: 'rainy-outline',
-              },
-              {
-                title: '7. Buyer Procurement Demand',
-                text: 'Active buy requests and commercial purchasing bids directly inform our market tension index.',
-                icon: 'cart-outline',
-              },
-            ].map((driver, index) => (
-              <View key={index} style={styles.driverItem}>
-                <View style={styles.driverIconBox}>
-                  <Ionicons name={driver.icon as any} size={16} color={Colors.primary} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.driverTitle}>{driver.title}</Text>
-                  <Text style={styles.driverText}>{driver.text}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -572,21 +441,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingTop: 12,
+    paddingBottom: 10,
     backgroundColor: Colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 22,
+    fontWeight: '700',
     color: Colors.textDark,
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    marginTop: 2,
+    letterSpacing: -0.3,
   },
   headerActionRow: {
     flexDirection: 'row',
@@ -594,10 +458,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerIconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -606,385 +472,150 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 7,
     right: 7,
-    width: 8,
-    height: 8,
+    width: 7,
+    height: 7,
     borderRadius: 4,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#B42318',
   },
   badgeSmall: {
     position: 'absolute',
-    top: 4,
-    right: 4,
+    top: 3,
+    right: 3,
     backgroundColor: Colors.primary,
     borderRadius: 8,
-    paddingHorizontal: 4,
+    minWidth: 15,
+    paddingHorizontal: 3,
     paddingVertical: 1,
+    alignItems: 'center',
   },
   badgeSmallText: {
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.white,
   },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  disclaimerCard: {
-    flexDirection: 'row',
-    backgroundColor: '#FEF3C7',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
-    gap: 10,
-  },
-  disclaimerIconBox: {
-    marginTop: 2,
-  },
-  disclaimerTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#92400E',
-    marginBottom: 2,
-  },
-  disclaimerText: {
-    fontSize: 11,
-    color: '#78350F',
-    lineHeight: 16,
-  },
-  sectionHeader: {
-    marginBottom: 10,
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textDark,
-  },
-  quickNavGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 16,
-  },
-  quickNavCard: {
-    width: '48%',
+  toolBar: {
     backgroundColor: Colors.white,
-    borderRadius: 12,
-    padding: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+    paddingVertical: 9,
   },
-  quickNavIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
+  toolScroll: {
+    paddingHorizontal: 18,
+    gap: 8,
+  },
+  toolPill: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
-  quickNavTitle: {
-    fontSize: 13,
-    fontWeight: '700',
+  toolPillText: {
+    fontSize: 12.5,
+    fontWeight: '600',
     color: Colors.textDark,
   },
-  quickNavSub: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 2,
+  scrollContent: {
+    padding: 18,
+    paddingBottom: 40,
+    gap: 14,
   },
   snapshotCard: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 16,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.primary,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 15,
   },
   snapshotTopRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 12,
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 14,
+  },
+  snapshotCropImg: {
+    width: 48,
+    height: 48,
+    borderRadius: 10,
+    backgroundColor: '#EEF2EC',
   },
   snapshotCropName: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
   },
   snapshotDate: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textSecondary,
     marginTop: 2,
   },
   trendBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   trendText: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 11.5,
+    fontWeight: '600',
   },
   snapshotPriceRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 10,
-    padding: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+    paddingTop: 12,
   },
   snapshotPriceLabel: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginBottom: 4,
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginBottom: 2,
   },
   snapshotPriceVal: {
-    fontSize: 22,
-    fontWeight: '900',
+    fontSize: 24,
+    fontWeight: '700',
     color: Colors.primary,
+    letterSpacing: -0.4,
   },
   snapshotPriceUnit: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: Colors.textSecondary,
   },
   snapshotRangeBox: {
     alignItems: 'flex-end',
   },
   snapshotRangeLabel: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginBottom: 4,
+    fontSize: 11.5,
+    color: Colors.textMuted,
+    marginBottom: 2,
   },
-  snapshotRangeVal: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textDark,
-  },
-  formCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 16,
-  },
-  formHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 16,
-  },
-  formIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#FEF3C7',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  formTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: Colors.textDark,
-  },
-  formSubtitle: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-  },
-  fieldLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textDark,
-    marginTop: 12,
-    marginBottom: 8,
-  },
-  chipsRow: {
-    flexDirection: 'row',
-    gap: 8,
-    flexWrap: 'wrap',
-    marginBottom: 8,
-  },
-  chipBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 8,
-    backgroundColor: '#F1F5F9',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  chipBtnActive: {
-    backgroundColor: '#EAF6F0',
-    borderColor: Colors.secondary,
-  },
-  chipText: {
-    fontSize: 12,
-    color: Colors.textDark,
-    fontWeight: '600',
-  },
-  chipTextActive: {
-    color: Colors.primary,
-    fontWeight: '700',
-  },
-  qualityRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 8,
-  },
-  qualityBtn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 6,
-    borderRadius: 10,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  qualityBtnActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  qualityText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textDark,
-    marginTop: 4,
-  },
-  qualityTextActive: {
-    color: Colors.white,
-  },
-  qualitySub: {
-    fontSize: 10,
-    color: Colors.textSecondary,
-    marginTop: 2,
-  },
-  qualitySubActive: {
-    color: '#D1FAE5',
-  },
-  resultCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#C2E5D4',
-  },
-  resultHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
-  },
-  resultBadge: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: Colors.secondary,
-    letterSpacing: 0.5,
-  },
-  resultCropTitle: {
+  snapshotTotalVal: {
     fontSize: 16,
-    fontWeight: '800',
-    color: Colors.textDark,
-    marginTop: 2,
-  },
-  resultTag: {
-    backgroundColor: '#EAF6F0',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  resultTagText: {
-    fontSize: 11,
     fontWeight: '700',
-    color: Colors.primary,
-  },
-  resultMainBox: {
-    flexDirection: 'row',
-    backgroundColor: '#F0FDF4',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 14,
-  },
-  resultPriceCol: {
-    flex: 1,
-  },
-  resultDivider: {
-    width: 1,
-    backgroundColor: '#DCFCE7',
-    marginHorizontal: 10,
-  },
-  resultValCol: {
-    flex: 1,
-    alignItems: 'flex-end',
-  },
-  resultPriceLabel: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginBottom: 4,
-  },
-  resultPriceNumber: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: Colors.primary,
-  },
-  resultPricePerKg: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
-  resultSuggested: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.secondary,
-    marginTop: 4,
-  },
-  resultTotalNumber: {
-    fontSize: 17,
-    fontWeight: '800',
     color: Colors.textDark,
-  },
-  resultQty: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 4,
   },
   rangeBarContainer: {
-    marginBottom: 16,
-  },
-  rangeLabelsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  rangeLabelText: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    fontWeight: '600',
-  },
-  rangeLabelCenter: {
-    fontSize: 11,
-    color: Colors.primary,
-    fontWeight: '700',
+    marginTop: 14,
   },
   rangeTrack: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#E2E8F0',
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#E5EAE3',
     position: 'relative',
-    overflow: 'visible',
     justifyContent: 'center',
-  },
-  rangeFill: {
-    height: '100%',
-    width: '60%',
-    backgroundColor: '#86EFAC',
-    borderRadius: 4,
-    marginLeft: '20%',
+    marginBottom: 6,
   },
   rangeThumb: {
     position: 'absolute',
-    left: '50%',
     marginLeft: -6,
     width: 12,
     height: 12,
@@ -993,109 +624,156 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.white,
   },
-  factorsSection: {
-    borderTopWidth: 1,
+  rangeLabelsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  rangeLabelText: {
+    fontSize: 11.5,
+    color: Colors.textMuted,
+  },
+  rangeLabelCenter: {
+    fontSize: 11.5,
+    color: Colors.primary,
+    fontWeight: '600',
+  },
+  estimateNote: {
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
-    paddingTop: 12,
+    fontSize: 11.5,
+    color: Colors.textMuted,
+    lineHeight: 16,
+  },
+  formCard: {
+    backgroundColor: Colors.white,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 16,
+  },
+  formTitle: {
+    fontSize: 15.5,
+    fontWeight: '700',
+    color: Colors.textDark,
     marginBottom: 12,
   },
-  factorsTitle: {
+  fieldLabel: {
     fontSize: 13,
+    fontWeight: '600',
+    color: Colors.textDark,
+    marginTop: 10,
+    marginBottom: 7,
+  },
+  chipsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+    marginBottom: 6,
+  },
+  chipBtn: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  chipBtnActive: {
+    backgroundColor: Colors.textDark,
+    borderColor: Colors.textDark,
+  },
+  chipText: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    fontWeight: '500',
+  },
+  chipTextActive: {
+    color: Colors.white,
+    fontWeight: '600',
+  },
+  segmentedTrack: {
+    flexDirection: 'row',
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 10,
+    padding: 3,
+    marginBottom: 6,
+  },
+  segmentBtn: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: 7,
+  },
+  segmentBtnActive: {
+    backgroundColor: Colors.white,
+    ...Shadows.small,
+  },
+  segmentText: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    color: Colors.textSecondary,
+  },
+  segmentTextActive: {
+    fontWeight: '700',
+    color: Colors.textDark,
+  },
+  segmentHint: {
+    fontSize: 10.5,
+    color: Colors.textMuted,
+    marginTop: 1,
+  },
+  segmentHintActive: {
+    color: Colors.primary,
+    fontWeight: '600',
+  },
+  breakdownCard: {
+    backgroundColor: Colors.white,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 16,
+  },
+  breakdownTitle: {
+    fontSize: 15,
     fontWeight: '700',
     color: Colors.textDark,
     marginBottom: 8,
   },
   factorRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    marginBottom: 8,
-  },
-  factorDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginTop: 4,
-  },
-  factorTop: {
-    flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingVertical: 9,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
   },
   factorName: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textDark,
-  },
-  factorMultiplier: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: Colors.textDark,
   },
   factorDesc: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 1,
-  },
-  sourceFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#F8FAFC',
-    padding: 8,
-    borderRadius: 8,
-  },
-  sourceText: {
-    fontSize: 10,
-    color: Colors.textSecondary,
-    flex: 1,
-  },
-  explanationCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 16,
-  },
-  explanationHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 14,
-  },
-  explanationTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: Colors.textDark,
-  },
-  explanationSubtitle: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-  },
-  driverItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-  },
-  driverIconBox: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    backgroundColor: '#EAF6F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  driverTitle: {
     fontSize: 12,
+    color: Colors.textSecondary,
+    marginTop: 2,
+    lineHeight: 17,
+  },
+  factorMultiplier: {
+    fontSize: 12.5,
     fontWeight: '700',
     color: Colors.textDark,
   },
-  driverText: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 2,
+  sourceText: {
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+    fontSize: 11.5,
+    color: Colors.textMuted,
     lineHeight: 16,
   },
 });

@@ -12,12 +12,17 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../constants/theme';
-import { Button } from '../components/common/Button';
+import { SRI_LANKAN_CROP_CATALOG } from '../constants/crops';
+
+const PREVIEW_CROPS = ['Tomato', 'Big Onion', 'Carrot', 'Banana', 'Rice']
+  .map(name => SRI_LANKAN_CROP_CATALOG.find(c => c.name === name))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
 export default function WelcomeScreen() {
   const router = useRouter();
-  const { height } = useWindowDimensions();
-  const heroHeight = Math.min(Math.max(Math.round(height * 0.3), 210), 300);
+  const { height, width } = useWindowDimensions();
+  const heroHeight = Math.min(Math.max(Math.round(height * 0.38), 240), 340);
+  const contentMaxWidth = Math.min(width, 560);
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom', 'left', 'right']}>
@@ -25,95 +30,124 @@ export default function WelcomeScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Top Agricultural Hero Visual */}
-        <View style={[styles.heroBanner, { height: heroHeight }]}>
-          <Image
-            source={require('../../assets/images/hero-agri-network.jpg')}
-            style={styles.heroImage}
-            resizeMode="cover"
-            accessibilityLabel="Sri Lankan farmers harvesting vegetables and paddy with digital support"
-          />
-          <View style={styles.heroOverlay} />
-          <View style={styles.heroBadgeContainer}>
-            <View style={styles.badgePill}>
-              <Text style={styles.badgePillText}>SRI LANKA AGRI NETWORK</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Content Section */}
-        <View style={styles.contentSection}>
-          {/* Tri-lingual Sri Lankan Greeting */}
-          <View style={styles.greetingBadge}>
-            <Text style={styles.greetingText}>ආයුබෝවන් • வணக்கம் • Welcome</Text>
-          </View>
-
-          <Text style={styles.mainTitle}>
-            Fair Prices for Farmers, Fresh Harvests for Buyers
-          </Text>
-
-          <Text style={styles.subtitle}>
-            CROPCONNECT bridges Sri Lankan farmers experiencing surplus harvest with verified
-            commercial buyers through fair-pricing algorithms to eradicate crop wastage.
-          </Text>
-
-          {/* Key Value Cards */}
-          <View style={styles.featuresGrid}>
-            <View style={styles.featureCard}>
-              <View style={[styles.featureIconBox, { backgroundColor: '#EAF6F0' }]}>
-                <Ionicons name="time" size={20} color={Colors.primary} />
-              </View>
-              <View style={styles.featureTextBox}>
-                <Text style={styles.featureTitle}>Crop Rescue Alerts</Text>
-                <Text style={styles.featureDesc}>
-                  Rapid matching for perishable surpluses before spoil.
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.featureCard}>
-              <View style={[styles.featureIconBox, { backgroundColor: '#FEF4E8' }]}>
-                <Ionicons name="pricetag" size={20} color={Colors.orangeDark} />
-              </View>
-              <View style={styles.featureTextBox}>
-                <Text style={styles.featureTitle}>Fair-Price Matcher</Text>
-                <Text style={styles.featureDesc}>
-                  Real-time market intelligence benchmarked across all 25 districts.
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Action Buttons */}
-          <View style={styles.buttonContainer}>
-            <Button
-              title="Get Started"
-              variant="primary"
-              size="large"
-              iconName="arrow-forward"
-              iconPosition="right"
-              onPress={() => router.push('/register/role-select')}
+        <View style={[styles.pageFrame, { maxWidth: contentMaxWidth }]}>
+          {/* Full-bleed photographic hero */}
+          <View style={[styles.hero, { height: heroHeight }]}>
+            <Image
+              source={require('../../assets/images/hero-agri-network.jpg')}
+              style={styles.heroImage}
+              resizeMode="cover"
+              accessibilityLabel="Sri Lankan farmers harvesting vegetables and paddy"
             />
+            <View style={styles.heroShadeTop} />
+            <View style={styles.heroShadeBottom} />
 
-            <Button
-              title="I Already Have an Account"
-              variant="outline"
-              size="large"
-              style={{ marginTop: 12 }}
-              onPress={() => router.push('/login')}
-            />
+            <View style={styles.heroTopBar}>
+              <Text style={styles.brandMark}>
+                Crop<Text style={styles.brandAccent}>Connect</Text>
+              </Text>
+              <Text style={styles.countryLabel}>Sri Lanka</Text>
+            </View>
+
+            <View style={styles.heroBottomCopy}>
+              <Text style={styles.heroGreeting}>ආයුබෝවන් · வணக்கம்</Text>
+              <Text style={styles.heroHeadline}>
+                Direct from farm gate to market buyer.
+              </Text>
+            </View>
           </View>
 
-          {/* Discreet Admin Portal Entrance */}
-          <View style={styles.adminAccessRow}>
-            <Ionicons name="shield-outline" size={14} color={Colors.textMuted} />
-            <Text style={styles.adminAccessLabel}>Agricultural Authority Staff? </Text>
+          {/* Main editorial body */}
+          <View style={styles.body}>
+            <Text style={styles.leadText}>
+              List your harvest in minutes, check daily wholesale rates across 19 Economic Centres,
+              and trade directly with buyers — no middlemen taking your margin.
+            </Text>
+
+            {/* Real produce photo strip */}
+            <View style={styles.produceStrip}>
+              <View style={styles.avatarRow}>
+                {PREVIEW_CROPS.map((crop, idx) => (
+                  <Image
+                    key={crop.name}
+                    source={{ uri: crop.imageUrl }}
+                    style={[styles.cropAvatar, idx > 0 && styles.cropAvatarOverlap]}
+                    accessibilityLabel={crop.name}
+                  />
+                ))}
+              </View>
+              <Text style={styles.produceCaption}>
+                28+ local vegetables, fruits &amp; grains tracked across all 25 districts
+              </Text>
+            </View>
+
+            {/* Quiet hairline-separated highlights */}
+            <View style={styles.highlights}>
+              <View style={styles.highlightRow}>
+                <Ionicons name="pricetag-outline" size={19} color={Colors.primary} />
+                <View style={styles.highlightCopy}>
+                  <Text style={styles.highlightTitle}>Fair-price benchmarks</Text>
+                  <Text style={styles.highlightDesc}>
+                    Compare offers against Dambulla, Keppetipola &amp; Peliyagoda rates.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.hairline} />
+
+              <View style={styles.highlightRow}>
+                <Ionicons name="location-outline" size={19} color={Colors.primary} />
+                <View style={styles.highlightCopy}>
+                  <Text style={styles.highlightTitle}>19 registered buying centres</Text>
+                  <Text style={styles.highlightDesc}>
+                    Find nearby Dedicated Economic Centres and verified bulk buyers.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.hairline} />
+
+              <View style={styles.highlightRow}>
+                <Ionicons name="time-outline" size={19} color={Colors.primary} />
+                <View style={styles.highlightCopy}>
+                  <Text style={styles.highlightTitle}>Move surplus before it spoils</Text>
+                  <Text style={styles.highlightDesc}>
+                    Flag urgent harvests so supermarkets and processors respond faster.
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Primary Actions */}
+            <View style={styles.actions}>
+              <TouchableOpacity
+                style={styles.primaryBtn}
+                onPress={() => router.push('/register/role-select')}
+                activeOpacity={0.86}
+                accessibilityRole="button"
+              >
+                <Text style={styles.primaryBtnText}>Create an account</Text>
+                <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.secondaryBtn}
+                onPress={() => router.push('/login')}
+                activeOpacity={0.78}
+                accessibilityRole="button"
+              >
+                <Text style={styles.secondaryBtnText}>Sign in</Text>
+              </TouchableOpacity>
+            </View>
+
             <TouchableOpacity
+              style={styles.adminRow}
               onPress={() => router.push('/admin/login')}
               activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              hitSlop={{ top: 10, bottom: 10, left: 12, right: 12 }}
             >
-              <Text style={styles.adminAccessLink}>Admin Portal</Text>
+              <Text style={styles.adminMuted}>Ministry or authority staff? </Text>
+              <Text style={styles.adminLink}>Admin sign-in</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -125,137 +159,197 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#FAFBF8',
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 24,
+    alignItems: 'center',
+    paddingBottom: 28,
   },
-  heroBanner: {
+  pageFrame: {
     width: '100%',
-    backgroundColor: Colors.primary,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
+    flex: 1,
+  },
+  hero: {
+    width: '100%',
     position: 'relative',
+    backgroundColor: '#174D37',
+    overflow: 'hidden',
   },
   heroImage: {
     width: '100%',
     height: '100%',
   },
-  heroOverlay: {
+  heroShadeTop: {
     position: 'absolute',
     top: 0,
+    left: 0,
     right: 0,
+    height: 76,
+    backgroundColor: 'rgba(10, 28, 20, 0.42)',
+  },
+  heroShadeBottom: {
+    position: 'absolute',
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(15, 38, 28, 0.22)',
+    right: 0,
+    height: 118,
+    backgroundColor: 'rgba(10, 28, 20, 0.62)',
   },
-  heroBadgeContainer: {
+  heroTopBar: {
     position: 'absolute',
     top: 16,
-    alignSelf: 'center',
-  },
-  badgePill: {
-    backgroundColor: 'rgba(23, 77, 55, 0.78)',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
-  },
-  badgePillText: {
-    color: Colors.white,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1,
-  },
-  contentSection: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
+    left: 20,
+    right: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
-  greetingBadge: {
-    backgroundColor: '#EAF6F0',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#CBE7DA',
-    marginBottom: 12,
+  brandMark: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.3,
   },
-  greetingText: {
-    fontSize: 11,
+  brandAccent: {
+    color: '#F2B866',
+  },
+  countryLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.92)',
+  },
+  heroBottomCopy: {
+    position: 'absolute',
+    bottom: 18,
+    left: 20,
+    right: 20,
+  },
+  heroGreeting: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.85)',
+    marginBottom: 4,
+  },
+  heroHeadline: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    lineHeight: 30,
+    letterSpacing: -0.4,
+  },
+  body: {
+    paddingHorizontal: 20,
+    paddingTop: 22,
+  },
+  leadText: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#3F4F46',
+    marginBottom: 18,
+  },
+  produceStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 22,
+  },
+  avatarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  cropAvatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2,
+    borderColor: '#FAFBF8',
+    backgroundColor: '#E5EAE3',
+  },
+  cropAvatarOverlap: {
+    marginLeft: -10,
+  },
+  produceCaption: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#5B6B62',
+    fontWeight: '500',
+  },
+  highlights: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: '#E3E8E1',
+    marginBottom: 24,
+  },
+  highlightRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+    paddingVertical: 14,
+  },
+  highlightCopy: {
+    flex: 1,
+  },
+  highlightTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#13241B',
+    marginBottom: 2,
+  },
+  highlightDesc: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: '#637169',
+  },
+  hairline: {
+    height: 1,
+    backgroundColor: '#E9EEE7',
+    marginLeft: 33,
+  },
+  actions: {
+    gap: 10,
+    marginBottom: 18,
+  },
+  primaryBtn: {
+    height: 52,
+    borderRadius: 12,
+    backgroundColor: Colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  primaryBtnText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  secondaryBtn: {
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#C8D3C9',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryBtnText: {
+    fontSize: 15,
     fontWeight: '700',
     color: Colors.primary,
   },
-  mainTitle: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: Colors.textDark,
-    textAlign: 'center',
-    lineHeight: 32,
-    marginBottom: 10,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 21,
-    marginBottom: 24,
-    paddingHorizontal: 8,
-  },
-  featuresGrid: {
-    width: '100%',
-    gap: 12,
-    marginBottom: 28,
-  },
-  featureCard: {
+  adminRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.white,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: 14,
-  },
-  featureIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    alignItems: 'center',
     justifyContent: 'center',
-  },
-  featureTextBox: {
-    flex: 1,
-  },
-  featureTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textDark,
-    marginBottom: 2,
-  },
-  featureDesc: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    lineHeight: 16,
-  },
-  buttonContainer: {
-    width: '100%',
-    marginBottom: 20,
-  },
-  adminAccessRow: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 4,
+    paddingVertical: 4,
   },
-  adminAccessLabel: {
+  adminMuted: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: '#738078',
   },
-  adminAccessLink: {
+  adminLink: {
     fontSize: 12,
     fontWeight: '700',
     color: Colors.primary,

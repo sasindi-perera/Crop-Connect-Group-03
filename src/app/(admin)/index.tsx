@@ -75,9 +75,7 @@ export default function AdminDashboardScreen() {
               </View>
             </View>
             <View style={styles.titleCol}>
-              <View style={styles.govTag}>
-                <Text style={styles.govTagText}>GOV.LK PRIVILEGED PORTAL</Text>
-              </View>
+              <Text style={styles.govTagText}>Admin console</Text>
               <Text style={styles.adminName} numberOfLines={1}>
                 {adminName}
               </Text>
@@ -136,148 +134,115 @@ export default function AdminDashboardScreen() {
 
         {/* Core KPI Metrics Grid */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Platform Governance Overview</Text>
-          <Text style={styles.liveBadge}>LIVE DATA</Text>
+          <Text style={styles.sectionTitle}>Platform overview</Text>
         </View>
 
         <View style={styles.statsGrid}>
           <TouchableOpacity
-            style={[styles.statCard, Shadows.card]}
+            style={[styles.statCard, Shadows.small]}
             onPress={() => router.push('/(admin)/users' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.statIconBox, { backgroundColor: '#EAF6F0' }]}>
-              <Ionicons name="leaf" size={20} color={Colors.secondary} />
-            </View>
+            <Ionicons name="leaf-outline" size={18} color={Colors.primary} style={{ marginBottom: 6 }} />
             <Text style={styles.statVal}>{farmers.length}</Text>
-            <Text style={styles.statLabel}>Total Farmers</Text>
+            <Text style={styles.statLabel}>Farmers</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.statCard, Shadows.card]}
+            style={[styles.statCard, Shadows.small]}
             onPress={() => router.push('/(admin)/users' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.statIconBox, { backgroundColor: '#FDF4E7' }]}>
-              <Ionicons name="business" size={20} color={Colors.orange} />
-            </View>
+            <Ionicons name="storefront-outline" size={18} color={Colors.primary} style={{ marginBottom: 6 }} />
             <Text style={styles.statVal}>{buyers.length}</Text>
-            <Text style={styles.statLabel}>Total Buyers</Text>
+            <Text style={styles.statLabel}>Buyers</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.statCard, Shadows.card]}
+            style={[styles.statCard, Shadows.small]}
             onPress={() => router.push('/(admin)/listings' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.statIconBox, { backgroundColor: '#E0F2FE' }]}>
-              <Ionicons name="cube" size={20} color="#0284C7" />
-            </View>
+            <Ionicons name="cube-outline" size={18} color={Colors.primary} style={{ marginBottom: 6 }} />
             <Text style={styles.statVal}>{crops.length}</Text>
-            <Text style={styles.statLabel}>Active Lots</Text>
+            <Text style={styles.statLabel}>Active listings</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.statCard, Shadows.card]}
+            style={[styles.statCard, Shadows.small]}
             onPress={() => router.push('/admin/offers' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.statIconBox, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="pricetag" size={20} color="#D97706" />
-            </View>
+            <Ionicons name="pricetags-outline" size={18} color={Colors.primary} style={{ marginBottom: 6 }} />
             <Text style={styles.statVal}>{offers.length}</Text>
-            <Text style={styles.statLabel}>Total Offers</Text>
+            <Text style={styles.statLabel}>Total offers</Text>
           </TouchableOpacity>
         </View>
 
         {/* Quick Action Hub */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Administrative Quick Actions</Text>
+          <Text style={styles.sectionTitle}>Manage</Text>
         </View>
 
         <View style={styles.actionsGrid}>
           <TouchableOpacity
-            style={[styles.actionBtn, Shadows.card]}
+            style={[styles.actionBtn, Shadows.small]}
             onPress={() => router.push('/admin/verifications' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.actionIconCircle, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="shield-checkmark" size={20} color="#D97706" />
-            </View>
-            <Text style={styles.actionBtnTitle}>Verify Buyers</Text>
-            <Text style={styles.actionBtnDesc}>{stats.pendingVerifications} in queue</Text>
+            <Ionicons name="shield-checkmark-outline" size={20} color="#0F172A" style={{ marginBottom: 6 }} />
+            <Text style={styles.actionBtnTitle}>Verifications</Text>
+            <Text style={styles.actionBtnDesc}>{stats.pendingVerifications} pending</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, Shadows.card]}
+            style={[styles.actionBtn, Shadows.small]}
             onPress={() => router.push('/admin/prices' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.actionIconCircle, { backgroundColor: '#EAF6F0' }]}>
-              <Ionicons name="trending-up" size={20} color={Colors.secondary} />
-            </View>
-            <Text style={styles.actionBtnTitle}>Crop Prices</Text>
-            <Text style={styles.actionBtnDesc}>District benchmarks</Text>
+            <Ionicons name="trending-up-outline" size={20} color="#0F172A" style={{ marginBottom: 6 }} />
+            <Text style={styles.actionBtnTitle}>Crop prices</Text>
+            <Text style={styles.actionBtnDesc}>Benchmarks</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, Shadows.card]}
+            style={[styles.actionBtn, Shadows.small]}
             onPress={() => router.push('/admin/offers' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.actionIconCircle, { backgroundColor: '#E0F2FE' }]}>
-              <Ionicons name="eye" size={20} color="#0284C7" />
-            </View>
-            <Text style={styles.actionBtnTitle}>Monitor Offers</Text>
-            <Text style={styles.actionBtnDesc}>Read-only audit</Text>
+            <Ionicons name="eye-outline" size={20} color="#0F172A" style={{ marginBottom: 6 }} />
+            <Text style={styles.actionBtnTitle}>Offers</Text>
+            <Text style={styles.actionBtnDesc}>Audit view</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, Shadows.card]}
+            style={[styles.actionBtn, Shadows.small]}
             onPress={() => router.push('/admin/complaints' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.actionIconCircle, { backgroundColor: '#FEE2E2' }]}>
-              <Ionicons name="chatbubbles" size={20} color="#DC2626" />
-            </View>
+            <Ionicons name="chatbubbles-outline" size={20} color="#0F172A" style={{ marginBottom: 6 }} />
             <Text style={styles.actionBtnTitle}>Complaints</Text>
-            <Text style={styles.actionBtnDesc}>{stats.pendingComplaints} unresolved</Text>
+            <Text style={styles.actionBtnDesc}>{stats.pendingComplaints} open</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, Shadows.card]}
+            style={[styles.actionBtn, Shadows.small]}
             onPress={() => router.push('/admin/announcements' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.actionIconCircle, { backgroundColor: '#F3E8FF' }]}>
-              <Ionicons name="megaphone" size={20} color="#7C3AED" />
-            </View>
-            <Text style={styles.actionBtnTitle}>Announcements</Text>
-            <Text style={styles.actionBtnDesc}>Broadcast updates</Text>
+            <Ionicons name="megaphone-outline" size={20} color="#0F172A" style={{ marginBottom: 6 }} />
+            <Text style={styles.actionBtnTitle}>Notices</Text>
+            <Text style={styles.actionBtnDesc}>Post update</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, Shadows.card]}
+            style={[styles.actionBtn, Shadows.small]}
             onPress={() => router.push('/map' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <View style={[styles.actionIconCircle, { backgroundColor: '#DCFCE7' }]}>
-              <Ionicons name="map" size={20} color={Colors.secondary} />
-            </View>
-            <Text style={styles.actionBtnTitle}>Agri Map</Text>
-            <Text style={styles.actionBtnDesc}>National GIS overview</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.actionBtn, Shadows.card]}
-            onPress={() => router.push('/(admin)/reports' as any)}
-            activeOpacity={0.8}
-          >
-            <View style={[styles.actionIconCircle, { backgroundColor: '#F1F5F9' }]}>
-              <Ionicons name="pie-chart" size={20} color="#475569" />
-            </View>
-            <Text style={styles.actionBtnTitle}>Full Reports</Text>
-            <Text style={styles.actionBtnDesc}>Analytical charts</Text>
+            <Ionicons name="map-outline" size={20} color="#0F172A" style={{ marginBottom: 6 }} />
+            <Text style={styles.actionBtnTitle}>Market map</Text>
+            <Text style={styles.actionBtnDesc}>Centres & farms</Text>
           </TouchableOpacity>
         </View>
 
@@ -450,19 +415,11 @@ const styles = StyleSheet.create({
   titleCol: {
     flex: 1,
   },
-  govTag: {
-    backgroundColor: 'rgba(217, 119, 6, 0.2)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    alignSelf: 'flex-start',
-    marginBottom: 2,
-  },
   govTagText: {
-    color: '#FBBF24',
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    color: '#94A3B8',
+    fontSize: 11.5,
+    fontWeight: '600',
+    marginBottom: 1,
   },
   adminName: {
     fontSize: FontSize.md,
@@ -579,26 +536,18 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: '45%',
     backgroundColor: '#FFFFFF',
-    borderRadius: BorderRadius.md,
-    padding: Spacing.md,
+    borderRadius: 12,
+    padding: 14,
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  statIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: BorderRadius.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: Spacing.xs,
-  },
   statVal: {
-    fontSize: FontSize.xxl,
-    fontWeight: '800',
-    color: Colors.text,
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.textDark,
   },
   statLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textSecondary,
     fontWeight: '500',
     marginTop: 2,
@@ -606,33 +555,27 @@ const styles = StyleSheet.create({
   actionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.sm,
+    justifyContent: 'space-between',
+    rowGap: 10,
   },
   actionBtn: {
-    width: '31%',
+    width: '31.5%',
     backgroundColor: '#FFFFFF',
-    borderRadius: BorderRadius.md,
-    padding: Spacing.sm,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  actionIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
   actionBtnTitle: {
-    fontSize: FontSize.xs,
-    fontWeight: '700',
-    color: Colors.text,
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textDark,
     textAlign: 'center',
   },
   actionBtnDesc: {
-    fontSize: 10,
+    fontSize: 10.5,
     color: Colors.textMuted,
     textAlign: 'center',
     marginTop: 2,

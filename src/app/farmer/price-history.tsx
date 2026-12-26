@@ -47,8 +47,8 @@ export default function PriceHistoryScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Header
-        title="Price History & Analytics"
-        subtitle="Wholesale market trends from Sri Lankan economic centers"
+        title="Price trends"
+        subtitle="Wholesale rate movements by district"
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -58,16 +58,14 @@ export default function PriceHistoryScreen() {
           onPress={() => router.push('/prices/history' as any)}
           activeOpacity={0.8}
         >
-          <View style={styles.auditIconBox}>
-            <Ionicons name="documents-outline" size={20} color={Colors.primary} />
-          </View>
+          <Ionicons name="documents-outline" size={18} color={Colors.primary} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.auditTitle}>Explore Full Market Recorded Audit</Text>
+            <Text style={styles.auditTitle}>View full price records</Text>
             <Text style={styles.auditSub}>
-              Searchable verified bulletins, date filtering, and source citations
+              Searchable market bulletins and sources
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color={Colors.primary} />
+          <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
         </TouchableOpacity>
 
         {/* Selectors Card */}
@@ -210,86 +208,82 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   scrollContent: {
-    paddingHorizontal: 20,
+    padding: 18,
     paddingBottom: 36,
-    gap: 16,
+    gap: 12,
   },
   filterCard: {
     backgroundColor: Colors.white,
-    borderRadius: 18,
-    padding: 18,
+    borderRadius: 12,
+    padding: 14,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   timeframeTabs: {
     flexDirection: 'row',
-    backgroundColor: '#F0F5F2',
-    padding: 4,
-    borderRadius: 12,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 3,
+    borderRadius: 10,
     marginTop: 4,
   },
   tfTab: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 7,
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: 7,
   },
   tfTabActive: {
     backgroundColor: Colors.white,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    ...Shadows.small,
   },
   tfTabText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 12.5,
+    fontWeight: '500',
     color: Colors.textSecondary,
   },
   tfTabTextActive: {
-    color: Colors.primary,
-    fontWeight: '800',
+    color: Colors.textDark,
+    fontWeight: '700',
   },
   metricsGrid: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   metricCard: {
     flex: 1,
     backgroundColor: Colors.white,
-    padding: 12,
-    borderRadius: 14,
+    padding: 11,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderTopWidth: 3,
   },
   metricLabel: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '500',
     color: Colors.textMuted,
-    textTransform: 'uppercase',
-    marginBottom: 4,
+    marginBottom: 3,
   },
   metricPrice: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: Colors.secondary,
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: Colors.textDark,
   },
   metricUnit: {
     fontSize: 10,
-    fontWeight: '500',
+    fontWeight: '400',
     color: Colors.textSecondary,
   },
   metricSub: {
-    fontSize: 9,
+    fontSize: 10,
     color: Colors.textMuted,
     marginTop: 2,
   },
   chartCard: {
     backgroundColor: Colors.white,
-    borderRadius: 20,
-    padding: 18,
+    borderRadius: 12,
+    padding: 15,
     borderWidth: 1,
     borderColor: Colors.border,
   },
@@ -383,55 +377,46 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   insightsCard: {
-    backgroundColor: '#FFFBEB',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: Colors.white,
+    borderRadius: 12,
+    padding: 14,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Colors.border,
   },
   insightHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginBottom: 6,
+    marginBottom: 5,
   },
   insightTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#92400E',
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: Colors.textDark,
   },
   insightBody: {
-    fontSize: 12,
-    color: '#78350F',
+    fontSize: 12.5,
+    color: Colors.textSecondary,
     lineHeight: 18,
   },
   auditBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF6F0',
-    borderRadius: 12,
-    padding: 12,
-    gap: 10,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: '#C2E5D4',
-  },
-  auditIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
     backgroundColor: Colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 12,
+    padding: 13,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   auditTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: Colors.primary,
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
   auditSub: {
-    fontSize: 11,
+    fontSize: 11.5,
     color: Colors.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
   },
 });

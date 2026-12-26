@@ -1,4 +1,5 @@
 import { firebaseFirestoreService } from './firebaseFirestoreService';
+import { SRI_LANKAN_MARKETS } from './locationService';
 import { MarketPriceRecord, PlatformAnnouncement } from '../types/admin';
 import { CropListing } from '../types/farmer';
 import { PurchaseRequirement } from '../types/buyer';
@@ -413,4 +414,11 @@ export const seedBuyerSampleRequirements = async (buyer: UserProfile): Promise<n
     await firebaseFirestoreService.createPurchaseRequirement(req);
   }
   return sampleReqs.length;
+};
+
+export const seedRegisteredMarkets = async (): Promise<number> => {
+  for (const market of SRI_LANKAN_MARKETS) {
+    await firebaseFirestoreService.upsertMarket(market);
+  }
+  return SRI_LANKAN_MARKETS.length;
 };

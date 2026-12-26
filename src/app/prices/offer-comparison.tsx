@@ -1,26 +1,35 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Linking,
   Alert,
+  Modal,
+  FlatList,
+  TextInput,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Shadows } from '../../constants/theme';
+import { getCropImage } from '../../constants/crops';
 import { Header } from '../../components/common/Header';
-import { SelectModal } from '../../components/common/SelectModal';
 import { usePrediction } from '../../context/PredictionContext';
 import { BuyerOfferEvaluation } from '../../types/prediction';
+
+type FilterMode = 'all' | 'above_market' | 'within_range' | 'below_market';
 
 export default function OfferComparisonScreen() {
   const router = useRouter();
   const { supportedCrops, evaluateBuyerOffers } = usePrediction();
   const [selectedCrop, setSelectedCrop] = useState<string>('Big Onions');
+  const [filterMode, setFilterMode] = useState<FilterMode>('all');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState('');
   const [evalData, setEvalData] = useState<{
     fairPricePerKg: number;
     highestOffer: number;
@@ -28,215 +37,349 @@ export default function OfferComparisonScreen() {
     averageOffer: number;
     evaluations: BuyerOfferEvaluation[];
   } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
 
-  const cropOptions = supportedCrops.map(c => ({
-    label: `${c.name} (${c.sinhalaName})`,
-    value: c.name,
-    subtitle: `${c.category} • Base LKR ${c.baselinePriceLkr}/kg`,
-  }));
-
-  const loadEvaluations = async (crop: string) => {
-    setIsLoading(true);
-    try {
-      const data = await evaluateBuyerOffers(crop);
-      setEvalData(data);
-    } catch {
-      Alert.alert('Error', 'Unable to evaluate buyer offers.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const selectedCropInfo = supportedCrops.find(c => c.name === selectedCrop);
 
   useEffect(() => {
-    loadEvaluations(selectedCrop);
-  }, [selectedCrop]);
+    let active = true;
+    evaluateBuyerOffers(selectedCrop)
+      .then(data => {
+        if (active) setEvalData(data);
+      })
+      .catch(() => {
+        if (active) Alert.alert('Error', 'Unable to load buyer offers right now.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedCrop, evaluateBuyerOffers]);
+
+  const filteredOffers = useMemo(() => {
+    if (!evalData) return [];
+    if (filterMode === 'all') return evalData.evaluations;
+    return evalData.evaluations.filter(o => o.evaluation === filterMode);
+  }, [evalData, filterMode]);
+
+  const filteredCrops = useMemo(() => {
+    const q = pickerQuery.trim().toLowerCase();
+    if (!q) return supportedCrops;
+    return supportedCrops.filter(
+      c =>
+        c.name.toLowerCase().includes(q) ||
+        c.sinhalaName.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q)
+    );
+  }, [supportedCrops, pickerQuery]);
+
+  const countBy = (mode: FilterMode) => {
+    if (!evalData) return 0;
+    if (mode === 'all') return evalData.evaluations.length;
+    return evalData.evaluations.filter(o => o.evaluation === mode).length;
+  };
+
+  const getStatusMeta = (evaluation: BuyerOfferEvaluation['evaluation']) => {
+    if (evaluation === 'above_market') {
+      return { color: '#15803D', label: 'Above estimate' };
+    }
+    if (evaluation === 'below_market') {
+      return { color: '#B42318', label: 'Below estimate' };
+    }
+    return { color: '#B45309', label: 'In range' };
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
-        title="Buyer Offer Evaluator"
-        subtitle="Benchmark incoming purchasing bids against AI fair market value"
+        title="Compare offers"
+        subtitle="See how buyer bids stack up"
       />
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Crop Selector Card */}
-        <View style={[styles.filterCard, Shadows.card]}>
-          <SelectModal
-            label="Select Crop to Evaluate"
-            value={selectedCrop}
-            options={cropOptions}
-            onSelect={setSelectedCrop}
-            iconName="leaf-outline"
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Clean Light Crop Selector Strip */}
+        <TouchableOpacity
+          style={[styles.cropSelectorCard, Shadows.small]}
+          onPress={() => setPickerOpen(true)}
+          activeOpacity={0.75}
+        >
+          <Image
+            source={{ uri: getCropImage(selectedCrop) }}
+            style={styles.selectedCropImg}
           />
-        </View>
+          <View style={styles.selectedCropBody}>
+            <Text style={styles.selectedCropName} numberOfLines={1}>
+              {selectedCrop}
+            </Text>
+            <Text style={styles.selectedCropMeta} numberOfLines={1}>
+              {selectedCropInfo?.sinhalaName ? `${selectedCropInfo.sinhalaName} · ` : ''}
+              {selectedCropInfo?.category || 'Produce'}
+            </Text>
+          </View>
+          <View style={styles.changeBtn}>
+            <Text style={styles.changeBtnText}>Change</Text>
+            <Ionicons name="chevron-down" size={14} color={Colors.primary} />
+          </View>
+        </TouchableOpacity>
 
         {evalData && (
           <>
-            {/* Market Benchmark vs Offers KPI Cards */}
-            <View style={styles.kpiGrid}>
-              <View style={[styles.kpiCard, { borderTopColor: Colors.primary }, Shadows.card]}>
-                <Text style={styles.kpiLabel}>AI Fair Price</Text>
-                <Text style={[styles.kpiVal, { color: Colors.primary }]}>
-                  LKR {evalData.fairPricePerKg}
-                </Text>
-                <Text style={styles.kpiSub}>Wholesale Baseline</Text>
+            {/* Unified Hairline Summary Band */}
+            <View style={styles.summaryBand}>
+              <View style={styles.summaryPrimaryRow}>
+                <View style={styles.summaryMainCell}>
+                  <Text style={styles.summaryLabel}>Estimated rate</Text>
+                  <Text style={styles.summaryHeroVal}>
+                    LKR {evalData.fairPricePerKg}
+                    <Text style={styles.summaryHeroUnit}> /kg</Text>
+                  </Text>
+                </View>
+
+                <View style={styles.summaryDividerV} />
+
+                <View style={styles.summaryMainCell}>
+                  <Text style={styles.summaryLabel}>Highest bid</Text>
+                  <Text style={[styles.summaryHeroVal, { color: '#15803D' }]}>
+                    LKR {evalData.highestOffer}
+                    <Text style={styles.summaryHeroUnit}> /kg</Text>
+                  </Text>
+                </View>
               </View>
 
-              <View style={[styles.kpiCard, { borderTopColor: '#16A34A' }, Shadows.card]}>
-                <Text style={styles.kpiLabel}>Highest Offer</Text>
-                <Text style={[styles.kpiVal, { color: '#16A34A' }]}>
-                  LKR {evalData.highestOffer}
-                </Text>
-                <Text style={styles.kpiSub}>
-                  {evalData.highestOffer >= evalData.fairPricePerKg ? '+ Above Fair' : 'Under Fair'}
-                </Text>
-              </View>
-
-              <View style={[styles.kpiCard, { borderTopColor: '#0284C7' }, Shadows.card]}>
-                <Text style={styles.kpiLabel}>Average Offer</Text>
-                <Text style={[styles.kpiVal, { color: '#0284C7' }]}>
-                  LKR {evalData.averageOffer}
-                </Text>
-                <Text style={styles.kpiSub}>Mean Buyer Bid</Text>
-              </View>
-
-              <View style={[styles.kpiCard, { borderTopColor: '#DC2626' }, Shadows.card]}>
-                <Text style={styles.kpiLabel}>Lowest Offer</Text>
-                <Text style={[styles.kpiVal, { color: '#DC2626' }]}>
-                  LKR {evalData.lowestOffer}
-                </Text>
-                <Text style={styles.kpiSub}>Floor Bid</Text>
-              </View>
-            </View>
-
-            {/* Informational Guidance Box */}
-            <View style={styles.infoBanner}>
-              <Ionicons name="shield-checkmark" size={18} color={Colors.primary} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.infoTitle}>Farmer Protection & Fair Pricing</Text>
-                <Text style={styles.infoText}>
-                  CropConnect evaluates bids automatically to prevent predatory below-market buying. Offers
-                  are never automatically accepted or rejected; you retain 100% final transaction authority.
-                </Text>
+              <View style={styles.summarySubRow}>
+                <View style={styles.summarySubCell}>
+                  <Text style={styles.subMetricLabel}>Average bid</Text>
+                  <Text style={styles.subMetricVal}>LKR {evalData.averageOffer}/kg</Text>
+                </View>
+                <View style={styles.summaryDividerV} />
+                <View style={styles.summarySubCell}>
+                  <Text style={styles.subMetricLabel}>Lowest bid</Text>
+                  <Text style={[styles.subMetricVal, { color: '#B42318' }]}>
+                    LKR {evalData.lowestOffer}/kg
+                  </Text>
+                </View>
               </View>
             </View>
 
-            {/* Buyer Offer Evaluations List */}
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>
-                Active Offers for {selectedCrop} ({evalData.evaluations.length})
-              </Text>
-              <Text style={styles.sectionSubtitle}>
-                Bids categorized relative to fair-market farmgate value
-              </Text>
+            {/* Underline Filter Tabs */}
+            <View style={styles.tabBar}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.tabScroll}
+              >
+                {([
+                  { key: 'all', label: 'All' },
+                  { key: 'above_market', label: 'Above' },
+                  { key: 'within_range', label: 'In range' },
+                  { key: 'below_market', label: 'Below' },
+                ] as { key: FilterMode; label: string }[]).map(tab => {
+                  const active = filterMode === tab.key;
+                  const count = countBy(tab.key);
+                  return (
+                    <TouchableOpacity
+                      key={tab.key}
+                      style={[styles.tabItem, active && styles.tabItemActive]}
+                      onPress={() => setFilterMode(tab.key)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                        {tab.label}
+                      </Text>
+                      <Text style={[styles.tabCount, active && styles.tabCountActive]}>
+                        {count}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
             </View>
 
-            {evalData.evaluations.map(offer => {
-              const isAbove = offer.evaluation === 'above_market';
-              const isBelow = offer.evaluation === 'below_market';
-              const isWithin = offer.evaluation === 'within_range';
+            {/* Flat Edge-to-Edge Offer Rows */}
+            {filteredOffers.length > 0 ? (
+              <View style={styles.flatList}>
+                {filteredOffers.map((offer, idx) => {
+                  const meta = getStatusMeta(offer.evaluation);
+                  const isLast = idx === filteredOffers.length - 1;
+                  const isPos = offer.differenceLkr >= 0;
 
-              const badgeColor = isAbove ? '#16A34A' : isBelow ? '#DC2626' : '#D97706';
-              const badgeBg = isAbove ? '#DCFCE7' : isBelow ? '#FEE2E2' : '#FEF3C7';
-              const badgeLabel = isAbove
-                ? 'Above Market Price'
-                : isBelow
-                ? 'Below Market Price'
-                : 'Within Market Range';
+                  return (
+                    <View
+                      key={offer.offerId}
+                      style={[styles.offerRow, !isLast && styles.offerRowBorder]}
+                    >
+                      {/* Header line */}
+                      <View style={styles.offerTop}>
+                        <View style={{ flex: 1, paddingRight: 10 }}>
+                          <Text style={styles.buyerName} numberOfLines={1}>
+                            {offer.buyerName}
+                          </Text>
+                          <Text style={styles.buyerMeta} numberOfLines={1}>
+                            {offer.buyerLocation} · {offer.requestedQuantityKg.toLocaleString()} kg
+                          </Text>
+                        </View>
 
-              return (
-                <View key={offer.offerId} style={[styles.offerCard, Shadows.card]}>
-                  <View style={styles.offerTopRow}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.buyerName}>{offer.buyerName}</Text>
-                      <View style={styles.locationRow}>
-                        <Ionicons name="location-outline" size={12} color={Colors.textSecondary} />
-                        <Text style={styles.locationText}>{offer.buyerLocation}</Text>
+                        <View style={styles.offerPriceCol}>
+                          <Text style={styles.offerPrice}>LKR {offer.offeredPricePerKg}</Text>
+                          <Text
+                            style={[
+                              styles.offerDiff,
+                              { color: isPos ? '#15803D' : '#B42318' },
+                            ]}
+                          >
+                            {isPos ? '+' : ''}{offer.differenceLkr}/kg ({isPos ? '+' : ''}{offer.differencePercent}%)
+                          </Text>
+                        </View>
+                      </View>
+
+                      {/* Status dot + note */}
+                      <View style={styles.statusLine}>
+                        <View style={[styles.statusDot, { backgroundColor: meta.color }]} />
+                        <Text style={[styles.statusText, { color: meta.color }]}>
+                          {meta.label}
+                        </Text>
+                        {offer.notes ? (
+                          <Text style={styles.noteInline} numberOfLines={1}>
+                            · {offer.notes}
+                          </Text>
+                        ) : null}
+                      </View>
+
+                      {/* Actions */}
+                      <View style={styles.actionRow}>
+                        <TouchableOpacity
+                          style={styles.secondaryBtn}
+                          onPress={() => router.push('/(farmer)/offers' as any)}
+                          activeOpacity={0.7}
+                        >
+                          <Text style={styles.secondaryBtnText}>Open inbox</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          style={styles.primaryBtn}
+                          onPress={() => {
+                            Alert.alert(
+                              'Call buyer',
+                              `Call ${offer.buyerName} about their LKR ${offer.offeredPricePerKg}/kg offer?`,
+                              [
+                                { text: 'Cancel', style: 'cancel' },
+                                {
+                                  text: 'Call',
+                                  onPress: () => Linking.openURL('tel:+94771234567'),
+                                },
+                              ]
+                            );
+                          }}
+                          activeOpacity={0.75}
+                        >
+                          <Ionicons name="call-outline" size={14} color={Colors.white} />
+                          <Text style={styles.primaryBtnText}>Call</Text>
+                        </TouchableOpacity>
                       </View>
                     </View>
+                  );
+                })}
+              </View>
+            ) : (
+              <View style={styles.emptyBox}>
+                <Ionicons name="pricetags-outline" size={28} color={Colors.textMuted} />
+                <Text style={styles.emptyTitle}>No offers in this view</Text>
+                <Text style={styles.emptySub}>
+                  Switch tabs above or choose another crop.
+                </Text>
+              </View>
+            )}
 
-                    <View style={[styles.statusBadge, { backgroundColor: badgeBg }]}>
-                      <Text style={[styles.statusBadgeText, { color: badgeColor }]}>
-                        {badgeLabel}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.priceRow}>
-                    <View>
-                      <Text style={styles.metricLabel}>Offered Price</Text>
-                      <Text style={styles.metricValue}>
-                        LKR {offer.offeredPricePerKg}
-                        <Text style={styles.metricUnit}> /kg</Text>
-                      </Text>
-                    </View>
-
-                    <View style={styles.varianceBox}>
-                      <Text style={styles.metricLabel}>Variance vs Fair Price</Text>
-                      <Text
-                        style={[
-                          styles.varianceText,
-                          { color: offer.differenceLkr >= 0 ? '#16A34A' : '#DC2626' },
-                        ]}
-                      >
-                        {offer.differenceLkr >= 0 ? '+' : ''}LKR {offer.differenceLkr} (
-                        {offer.differencePercent >= 0 ? '+' : ''}
-                        {offer.differencePercent}%)
-                      </Text>
-                    </View>
-
-                    <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={styles.metricLabel}>Requested Volume</Text>
-                      <Text style={styles.metricValue}>
-                        {offer.requestedQuantityKg.toLocaleString()} kg
-                      </Text>
-                    </View>
-                  </View>
-
-                  {offer.notes && (
-                    <View style={styles.notesBox}>
-                      <Ionicons name="chatbox-ellipses-outline" size={14} color={Colors.textSecondary} />
-                      <Text style={styles.notesText}>{offer.notes}</Text>
-                    </View>
-                  )}
-
-                  <View style={styles.cardActionsRow}>
-                    <TouchableOpacity
-                      style={styles.detailsBtn}
-                      onPress={() => router.push(`/(farmer)/offers` as any)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={styles.detailsBtnText}>View in Offers Inbox</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={styles.contactBtn}
-                      onPress={() => {
-                        Alert.alert(
-                          'Direct Buyer Communication',
-                          `Initiate price negotiation with ${offer.buyerName} regarding their LKR ${offer.offeredPricePerKg}/kg offer?`,
-                          [
-                            { text: 'Cancel', style: 'cancel' },
-                            {
-                              text: 'Open Dialpad',
-                              onPress: () => Linking.openURL('tel:+94771234567'),
-                            },
-                          ]
-                        );
-                      }}
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons name="call" size={14} color={Colors.white} />
-                      <Text style={styles.contactBtnText}>Negotiate</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              );
-            })}
+            <Text style={styles.footnote}>
+              CropConnect never accepts or rejects offers automatically. Labels compare each bid against the demo reference estimate for {selectedCrop}.
+            </Text>
           </>
         )}
       </ScrollView>
+
+      {/* Crop Picker Modal with Real Photos */}
+      <Modal
+        visible={pickerOpen}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setPickerOpen(false)}
+      >
+        <SafeAreaView style={styles.modalSafe}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Choose crop</Text>
+            <TouchableOpacity
+              onPress={() => {
+                setPickerOpen(false);
+                setPickerQuery('');
+              }}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="close" size={24} color={Colors.textDark} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.modalSearchWrap}>
+            <View style={styles.modalSearchBox}>
+              <Ionicons name="search-outline" size={16} color={Colors.textMuted} />
+              <TextInput
+                style={styles.modalSearchInput}
+                placeholder="Search crop name or category"
+                placeholderTextColor={Colors.textMuted}
+                value={pickerQuery}
+                onChangeText={setPickerQuery}
+                autoCorrect={false}
+              />
+              {pickerQuery ? (
+                <TouchableOpacity onPress={() => setPickerQuery('')}>
+                  <Ionicons name="close-circle" size={16} color={Colors.textMuted} />
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          </View>
+
+          <FlatList
+            data={filteredCrops}
+            keyExtractor={item => item.name}
+            contentContainerStyle={styles.modalList}
+            renderItem={({ item }) => {
+              const active = item.name === selectedCrop;
+              return (
+                <TouchableOpacity
+                  style={[styles.modalRow, active && styles.modalRowActive]}
+                  onPress={() => {
+                    setSelectedCrop(item.name);
+                    setFilterMode('all');
+                    setPickerOpen(false);
+                    setPickerQuery('');
+                  }}
+                  activeOpacity={0.75}
+                >
+                  <Image
+                    source={{ uri: getCropImage(item.name) }}
+                    style={styles.modalCropImg}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.modalCropName}>{item.name}</Text>
+                    <Text style={styles.modalCropMeta}>
+                      {item.sinhalaName} · {item.category}
+                    </Text>
+                  </View>
+                  <Text style={styles.modalCropBase}>LKR {item.baselinePriceLkr}</Text>
+                  {active && (
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={18}
+                      color={Colors.primary}
+                      style={{ marginLeft: 8 }}
+                    />
+                  )}
+                </TouchableOpacity>
+              );
+            }}
+          />
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -247,185 +390,358 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   scrollContent: {
-    padding: 16,
+    paddingTop: 14,
     paddingBottom: 40,
   },
-  filterCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 16,
-  },
-  kpiGrid: {
+  cropSelectorCard: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
+    alignItems: 'center',
+    backgroundColor: Colors.white,
+    marginHorizontal: 18,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 10,
+    gap: 12,
     marginBottom: 14,
   },
-  kpiCard: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    borderRadius: 12,
-    padding: 12,
-    borderTopWidth: 3,
+  selectedCropImg: {
+    width: 54,
+    height: 54,
+    borderRadius: 10,
+    backgroundColor: '#EEF2EC',
   },
-  kpiLabel: {
-    fontSize: 11,
+  selectedCropBody: {
+    flex: 1,
+  },
+  selectedCropName: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: Colors.textDark,
+  },
+  selectedCropMeta: {
+    fontSize: 12.5,
     color: Colors.textSecondary,
+    marginTop: 2,
+  },
+  changeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  changeBtnText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: Colors.primary,
+  },
+  summaryBand: {
+    backgroundColor: Colors.white,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+    marginBottom: 14,
+  },
+  summaryPrimaryRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    paddingVertical: 15,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
+  },
+  summaryMainCell: {
+    flex: 1,
+    paddingHorizontal: 18,
+  },
+  summaryDividerV: {
+    width: StyleSheet.hairlineWidth,
+    backgroundColor: Colors.border,
+  },
+  summaryLabel: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    fontWeight: '500',
+    marginBottom: 3,
+  },
+  summaryHeroVal: {
+    fontSize: 21,
+    fontWeight: '700',
+    color: Colors.primary,
+    fontVariant: ['tabular-nums'],
+  },
+  summaryHeroUnit: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    color: Colors.textSecondary,
+  },
+  summarySubRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    paddingVertical: 11,
+    backgroundColor: '#FCFDFB',
+  },
+  summarySubCell: {
+    flex: 1,
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  subMetricLabel: {
+    fontSize: 12,
+    color: Colors.textMuted,
+  },
+  subMetricVal: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.textDark,
+    fontVariant: ['tabular-nums'],
+  },
+  tabBar: {
+    backgroundColor: Colors.white,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+  },
+  tabScroll: {
+    paddingHorizontal: 18,
+    gap: 22,
+  },
+  tabItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 11,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  tabItemActive: {
+    borderBottomColor: Colors.primary,
+  },
+  tabLabel: {
+    fontSize: 13.5,
+    fontWeight: '500',
+    color: Colors.textSecondary,
+  },
+  tabLabelActive: {
+    fontWeight: '700',
+    color: Colors.textDark,
+  },
+  tabCount: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: Colors.textMuted,
+  },
+  tabCountActive: {
+    color: Colors.primary,
     fontWeight: '600',
   },
-  kpiVal: {
-    fontSize: 18,
-    fontWeight: '900',
-    marginTop: 2,
-  },
-  kpiSub: {
-    fontSize: 10,
-    color: Colors.textSecondary,
-    marginTop: 2,
-  },
-  infoBanner: {
-    flexDirection: 'row',
-    backgroundColor: '#EAF6F0',
-    borderRadius: 12,
-    padding: 12,
-    gap: 10,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#C2E5D4',
-  },
-  infoTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: Colors.primary,
-    marginBottom: 2,
-  },
-  infoText: {
-    fontSize: 11,
-    color: Colors.textDark,
-    lineHeight: 16,
-  },
-  sectionHeader: {
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: Colors.textDark,
-  },
-  sectionSubtitle: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 1,
-  },
-  offerCard: {
+  flatList: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
   },
-  offerTopRow: {
+  offerRow: {
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+  },
+  offerRowBorder: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
+  },
+  offerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 12,
   },
   buyerName: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: Colors.textDark,
   },
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+  buyerMeta: {
+    fontSize: 12,
+    color: Colors.textSecondary,
     marginTop: 2,
   },
-  locationText: {
-    fontSize: 11,
-    color: Colors.textSecondary,
+  offerPriceCol: {
+    alignItems: 'flex-end',
   },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  statusBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-  },
-  priceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 10,
-  },
-  metricLabel: {
-    fontSize: 10,
-    color: Colors.textSecondary,
-    marginBottom: 2,
-  },
-  metricValue: {
-    fontSize: 13,
-    fontWeight: '800',
+  offerPrice: {
+    fontSize: 16,
+    fontWeight: '700',
     color: Colors.textDark,
+    fontVariant: ['tabular-nums'],
   },
-  metricUnit: {
-    fontSize: 10,
+  offerDiff: {
+    fontSize: 11.5,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    marginTop: 1,
+    fontVariant: ['tabular-nums'],
   },
-  varianceBox: {
-    alignItems: 'center',
-  },
-  varianceText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  notesBox: {
+  statusLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#F1F5F9',
-    borderRadius: 8,
-    padding: 8,
-    marginBottom: 10,
+    gap: 5,
+    marginTop: 8,
+    marginBottom: 11,
   },
-  notesText: {
-    fontSize: 11,
-    color: Colors.textDark,
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  noteInline: {
     flex: 1,
+    fontSize: 12,
+    color: Colors.textMuted,
   },
-  cardActionsRow: {
+  actionRow: {
     flexDirection: 'row',
     gap: 8,
   },
-  detailsBtn: {
+  secondaryBtn: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: '#D5DDD3',
+    backgroundColor: Colors.white,
     borderRadius: 8,
     paddingVertical: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  detailsBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
+  secondaryBtnText: {
+    fontSize: 12.5,
+    fontWeight: '600',
     color: Colors.textDark,
   },
-  contactBtn: {
+  primaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: 5,
     backgroundColor: Colors.primary,
     borderRadius: 8,
     paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
   },
-  contactBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
+  primaryBtnText: {
+    fontSize: 12.5,
+    fontWeight: '600',
     color: Colors.white,
+  },
+  emptyBox: {
+    alignItems: 'center',
+    paddingVertical: 44,
+    paddingHorizontal: 20,
+    gap: 5,
+  },
+  emptyTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.textDark,
+    marginTop: 4,
+  },
+  emptySub: {
+    fontSize: 12.5,
+    color: Colors.textMuted,
+    textAlign: 'center',
+  },
+  footnote: {
+    fontSize: 11.5,
+    color: Colors.textMuted,
+    lineHeight: 16,
+    paddingHorizontal: 18,
+    marginTop: 12,
+  },
+  // Modal styles
+  modalSafe: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    backgroundColor: Colors.white,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.textDark,
+  },
+  modalSearchWrap: {
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    backgroundColor: Colors.white,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
+  },
+  modalSearchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 40,
+  },
+  modalSearchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: Colors.textDark,
+  },
+  modalList: {
+    paddingBottom: 32,
+  },
+  modalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    backgroundColor: Colors.white,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
+    gap: 12,
+  },
+  modalRowActive: {
+    backgroundColor: '#F3F7F4',
+  },
+  modalCropImg: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    backgroundColor: '#EEF2EC',
+  },
+  modalCropName: {
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: Colors.textDark,
+  },
+  modalCropMeta: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginTop: 1,
+  },
+  modalCropBase: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.primary,
+    fontVariant: ['tabular-nums'],
   },
 });

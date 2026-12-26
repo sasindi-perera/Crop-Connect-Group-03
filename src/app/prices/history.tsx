@@ -53,8 +53,8 @@ export default function PriceHistoryScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
-        title="Price History & Trends"
-        subtitle="Historical wholesale audit records and market price movements"
+        title="Price trends"
+        subtitle="Past price records and daily movements"
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -278,73 +278,80 @@ const styles = StyleSheet.create({
   },
   filterCard: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
     padding: 14,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   timeframeTabs: {
     flexDirection: 'row',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
     borderRadius: 10,
-    padding: 4,
-    marginTop: 8,
+    padding: 3,
+    marginTop: 6,
   },
   tfTab: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 7,
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: 7,
   },
   tfTabActive: {
     backgroundColor: Colors.white,
-    ...Shadows.card,
+    ...Shadows.small,
   },
   tfTabText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 12.5,
+    fontWeight: '500',
     color: Colors.textSecondary,
   },
   tfTabTextActive: {
-    color: Colors.primary,
-    fontWeight: '800',
+    color: Colors.textDark,
+    fontWeight: '700',
   },
   metricsGrid: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   metricCard: {
     flex: 1,
     backgroundColor: Colors.white,
     borderRadius: 12,
-    padding: 10,
-    borderTopWidth: 3,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 11,
   },
   metricLabel: {
-    fontSize: 10,
-    color: Colors.textSecondary,
-    fontWeight: '600',
+    fontSize: 11,
+    color: Colors.textMuted,
+    fontWeight: '500',
   },
   metricPrice: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 14.5,
+    fontWeight: '700',
     color: Colors.textDark,
     marginTop: 2,
   },
   metricUnit: {
-    fontSize: 9,
+    fontSize: 10,
     color: Colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: '400',
   },
   metricSub: {
-    fontSize: 9,
-    color: Colors.textSecondary,
+    fontSize: 10,
+    color: Colors.textMuted,
     marginTop: 2,
   },
   chartCard: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 15,
     marginBottom: 16,
   },
   chartHeaderRow: {
@@ -495,8 +502,10 @@ const styles = StyleSheet.create({
   recordCard: {
     backgroundColor: Colors.white,
     borderRadius: 12,
-    padding: 12,
-    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 13,
+    marginBottom: 9,
   },
   recordTopRow: {
     flexDirection: 'row',

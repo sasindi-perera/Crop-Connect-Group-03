@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -12,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Shadows } from '../../constants/theme';
+import { getCropImage } from '../../constants/crops';
 import { Header } from '../../components/common/Header';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
@@ -88,8 +90,8 @@ export default function PriceAlertsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
-        title="Fair-Price Alerts"
-        subtitle="In-app threshold monitoring for wholesale price movements"
+        title="Price alerts"
+        subtitle="In-app target monitoring"
         rightElement={
           <TouchableOpacity
             style={styles.addBtn}
@@ -104,116 +106,114 @@ export default function PriceAlertsScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Simulation Notice Banner */}
         <View style={styles.demoBanner}>
-          <Ionicons name="information-circle" size={20} color="#0284C7" />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.demoTitle}>In-App Alert Simulation</Text>
-            <Text style={styles.demoText}>
-              Threshold triggers are evaluated against rolling wholesale benchmarks. Active alerts
-              will display live trigger status badges inside the app without requiring background push services.
-            </Text>
-          </View>
+          <Ionicons name="information-circle-outline" size={17} color={Colors.textSecondary} style={{ marginTop: 1 }} />
+          <Text style={styles.demoText}>
+            Demo alert check: targets are compared inside the app against current reference rates (background push is not active).
+          </Text>
         </View>
 
         {/* Alerts List */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Active Price Alerts ({priceAlerts.length})</Text>
+          <Text style={styles.sectionTitle}>Your alerts ({priceAlerts.length})</Text>
         </View>
 
         {priceAlerts.length === 0 ? (
-          <View style={[styles.emptyCard, Shadows.card]}>
-            <Ionicons name="notifications-off-outline" size={36} color={Colors.textMuted} />
-            <Text style={styles.emptyTitle}>No Price Alerts Configured</Text>
+          <View style={[styles.emptyCard, Shadows.small]}>
+            <Ionicons name="notifications-off-outline" size={32} color={Colors.textMuted} />
+            <Text style={styles.emptyTitle}>No price alerts yet</Text>
             <Text style={styles.emptyDesc}>
-              Tap the "+ Add Alert" button above to monitor target price movements for your crops.
+              Tap + above to track when a crop moves above or below your target price.
             </Text>
             <Button
-              title="Create First Price Alert"
-              variant="outline"
+              title="Add price alert"
+              variant="primary"
               size="medium"
               onPress={() => setModalVisible(true)}
               style={{ marginTop: 14 }}
             />
           </View>
         ) : (
-          priceAlerts.map(alert => (
-            <View key={alert.id} style={[styles.alertCard, Shadows.card]}>
-              <View style={styles.alertTopRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.cropTitle}>
-                    {alert.cropName} • {alert.district}
-                  </Text>
-                  <Text style={styles.createdDate}>Set on {alert.createdAt}</Text>
+          priceAlerts.map(alert => {
+            const statusColor = !alert.isEnabled
+              ? '#64748B'
+              : alert.isTriggered
+              ? '#15803D'
+              : Colors.textSecondary;
+            const statusLabel = !alert.isEnabled
+              ? 'Paused'
+              : alert.isTriggered
+              ? `Triggered · ${alert.currentEstimatedPrice} ${alert.condition === 'above' ? '≥' : '≤'} ${alert.targetPricePerKg}`
+              : 'Monitoring';
+
+            return (
+              <View key={alert.id} style={[styles.alertCard, Shadows.small]}>
+                <View style={styles.alertTopRow}>
+                  <Image
+                    source={{ uri: getCropImage(alert.cropName) }}
+                    style={styles.cropThumb}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.cropTitle} numberOfLines={1}>
+                      {alert.cropName}
+                    </Text>
+                    <Text style={styles.createdDate}>
+                      {alert.district} · Set {alert.createdAt}
+                    </Text>
+                  </View>
+
+                  <Switch
+                    value={alert.isEnabled}
+                    onValueChange={() => {
+                      togglePriceAlert(alert.id);
+                    }}
+                    trackColor={{ false: '#D5DDD3', true: '#7EC4A0' }}
+                    thumbColor={alert.isEnabled ? Colors.primary : '#FFFFFF'}
+                  />
                 </View>
 
-                <Switch
-                  value={alert.isEnabled}
-                  onValueChange={() => {
-                    togglePriceAlert(alert.id);
-                  }}
-                  trackColor={{ false: '#CBD5E1', true: '#86EFAC' }}
-                  thumbColor={alert.isEnabled ? Colors.primary : '#F1F5F9'}
-                />
-              </View>
+                <View style={styles.alertMidRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.conditionLabel}>Target</Text>
+                    <View style={styles.conditionValueRow}>
+                      <Ionicons
+                        name={alert.condition === 'above' ? 'arrow-up' : 'arrow-down'}
+                        size={13}
+                        color={alert.condition === 'above' ? '#15803D' : '#B42318'}
+                      />
+                      <Text style={styles.conditionValueText}>
+                        {alert.condition === 'above' ? 'Above' : 'Below'} LKR {alert.targetPricePerKg}/kg
+                      </Text>
+                    </View>
+                  </View>
 
-              <View style={styles.alertMidRow}>
-                <View style={styles.conditionBox}>
-                  <Text style={styles.conditionLabel}>Alert Trigger Condition</Text>
-                  <View style={styles.conditionValueRow}>
-                    <Ionicons
-                      name={alert.condition === 'above' ? 'arrow-up' : 'arrow-down'}
-                      size={14}
-                      color={alert.condition === 'above' ? '#16A34A' : '#DC2626'}
-                    />
-                    <Text style={styles.conditionValueText}>
-                      Price {alert.condition.toUpperCase()} LKR {alert.targetPricePerKg} /kg
+                  <View style={styles.currentBox}>
+                    <Text style={styles.conditionLabel}>Current est.</Text>
+                    <Text style={styles.currentPriceText}>
+                      LKR {alert.currentEstimatedPrice}/kg
                     </Text>
                   </View>
                 </View>
 
-                <View style={styles.currentBox}>
-                  <Text style={styles.conditionLabel}>Current Market</Text>
-                  <Text style={styles.currentPriceText}>
-                    LKR {alert.currentEstimatedPrice} /kg
-                  </Text>
+                <View style={styles.alertBottomRow}>
+                  <View style={styles.statusInline}>
+                    <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+                    <Text style={[styles.triggerText, { color: statusColor }]} numberOfLines={1}>
+                      {statusLabel}
+                    </Text>
+                  </View>
+
+                  <TouchableOpacity
+                    style={styles.deleteBtn}
+                    onPress={() => handleDelete(alert)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="trash-outline" size={16} color={Colors.error} />
+                  </TouchableOpacity>
                 </View>
               </View>
-
-              {/* Trigger Status Pill */}
-              <View style={styles.alertBottomRow}>
-                {alert.isEnabled ? (
-                  alert.isTriggered ? (
-                    <View style={[styles.triggerBadge, { backgroundColor: '#DCFCE7' }]}>
-                      <Ionicons name="checkmark-circle" size={14} color="#16A34A" />
-                      <Text style={[styles.triggerText, { color: '#16A34A' }]}>
-                        TRIGGERED: Current price {alert.currentEstimatedPrice}{' '}
-                        {alert.condition === 'above' ? '≥' : '≤'} target {alert.targetPricePerKg}
-                      </Text>
-                    </View>
-                  ) : (
-                    <View style={[styles.triggerBadge, { backgroundColor: '#F1F5F9' }]}>
-                      <Ionicons name="time" size={14} color={Colors.textSecondary} />
-                      <Text style={[styles.triggerText, { color: Colors.textSecondary }]}>
-                        MONITORING: Waiting for price movement
-                      </Text>
-                    </View>
-                  )
-                ) : (
-                  <View style={[styles.triggerBadge, { backgroundColor: '#FEE2E2' }]}>
-                    <Ionicons name="pause" size={14} color="#DC2626" />
-                    <Text style={[styles.triggerText, { color: '#DC2626' }]}>DISABLED</Text>
-                  </View>
-                )}
-
-                <TouchableOpacity
-                  style={styles.deleteBtn}
-                  onPress={() => handleDelete(alert)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="trash-outline" size={16} color="#DC2626" />
-                </TouchableOpacity>
-              </View>
-            </View>
-          ))
+            );
+          })
         )}
       </ScrollView>
 
@@ -342,94 +342,100 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scrollContent: {
-    padding: 16,
+    padding: 18,
     paddingBottom: 40,
   },
   demoBanner: {
     flexDirection: 'row',
-    backgroundColor: '#E0F2FE',
-    borderRadius: 12,
-    padding: 12,
-    gap: 10,
+    alignItems: 'flex-start',
+    backgroundColor: Colors.white,
+    borderRadius: 10,
+    padding: 11,
+    gap: 8,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
-  },
-  demoTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#0369A1',
-    marginBottom: 2,
+    borderColor: Colors.border,
   },
   demoText: {
-    fontSize: 11,
-    color: '#075985',
-    lineHeight: 16,
+    flex: 1,
+    fontSize: 12,
+    color: Colors.textSecondary,
+    lineHeight: 17,
   },
   sectionHeader: {
-    marginBottom: 12,
+    marginBottom: 10,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 14.5,
+    fontWeight: '700',
     color: Colors.textDark,
   },
   emptyCard: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
     padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emptyTitle: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 15.5,
+    fontWeight: '700',
     color: Colors.textDark,
     marginTop: 10,
   },
   emptyDesc: {
-    fontSize: 12,
+    fontSize: 12.5,
     color: Colors.textSecondary,
     textAlign: 'center',
     marginTop: 4,
     maxWidth: 260,
+    lineHeight: 18,
   },
   alertCard: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
     padding: 14,
-    marginBottom: 12,
+    marginBottom: 10,
   },
   alertTopRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 10,
     marginBottom: 12,
+  },
+  cropThumb: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: '#EEF2EC',
   },
   cropTitle: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
   },
   createdDate: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 2,
+    fontSize: 11.5,
+    color: Colors.textMuted,
+    marginTop: 1,
   },
   alertMidRow: {
     flexDirection: 'row',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 12,
-  },
-  conditionBox: {
-    flex: 1,
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+    paddingVertical: 10,
+    marginBottom: 10,
   },
   conditionLabel: {
-    fontSize: 10,
-    color: Colors.textSecondary,
-    marginBottom: 4,
+    fontSize: 11,
+    color: Colors.textMuted,
+    marginBottom: 3,
   },
   conditionValueRow: {
     flexDirection: 'row',
@@ -437,19 +443,19 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   conditionValueText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
     color: Colors.textDark,
   },
   currentBox: {
     alignItems: 'flex-end',
-    borderLeftWidth: 1,
+    borderLeftWidth: StyleSheet.hairlineWidth,
     borderLeftColor: Colors.border,
-    paddingLeft: 12,
+    paddingLeft: 14,
   },
   currentPriceText: {
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 13.5,
+    fontWeight: '700',
     color: Colors.primary,
   },
   alertBottomRow: {
@@ -457,22 +463,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  triggerBadge: {
+  statusInline: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
     flex: 1,
     marginRight: 10,
   },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
   triggerText: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
   },
   deleteBtn: {
-    padding: 6,
+    padding: 4,
   },
   modalOverlay: {
     flex: 1,

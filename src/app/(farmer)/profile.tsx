@@ -47,12 +47,13 @@ export default function FarmerProfileScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>Farmer Account</Text>
+        <Text style={styles.title}>Account</Text>
         <TouchableOpacity
           onPress={() => router.push('/profile-setup' as any)}
           style={styles.editHeaderBtn}
+          activeOpacity={0.7}
         >
-          <Ionicons name="pencil" size={14} color={Colors.primary} />
+          <Ionicons name="pencil-outline" size={14} color={Colors.textDark} />
           <Text style={styles.editHeaderText}>Edit</Text>
         </TouchableOpacity>
       </View>
@@ -84,7 +85,7 @@ export default function FarmerProfileScreen() {
 
           {user?.bio && (
             <View style={styles.bioContainer}>
-              <Text style={styles.bioText}>"{user.bio}"</Text>
+              <Text style={styles.bioText}>{user.bio}</Text>
             </View>
           )}
 
@@ -220,19 +221,19 @@ export default function FarmerProfileScreen() {
           <TouchableOpacity
             style={styles.editProfileBtn}
             onPress={() => router.push('/profile-setup' as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <Ionicons name="settings-outline" size={18} color={Colors.primary} />
-            <Text style={styles.editProfileBtnText}>Edit Complete Profile & Farm Bio</Text>
+            <Ionicons name="settings-outline" size={17} color={Colors.textDark} />
+            <Text style={styles.editProfileBtnText}>Edit profile & farm details</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.logoutBtn}
             onPress={handleLogout}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <Ionicons name="log-out-outline" size={18} color={Colors.error} />
-            <Text style={styles.logoutBtnText}>Sign Out of CROPCONNECT</Text>
+            <Ionicons name="log-out-outline" size={17} color={Colors.error} />
+            <Text style={styles.logoutBtnText}>Sign out</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -249,59 +250,62 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingVertical: 14,
     backgroundColor: Colors.white,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
   },
   title: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
+    letterSpacing: -0.2,
   },
   editHeaderBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#EAF6F0',
+    gap: 5,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#D5DDD3',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
   },
   editHeaderText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
   scrollContent: {
-    padding: 20,
+    padding: 18,
     paddingBottom: 40,
-    gap: 16,
+    gap: 14,
   },
   identityCard: {
     backgroundColor: Colors.white,
-    borderRadius: 20,
-    padding: 20,
+    borderRadius: 12,
+    padding: 18,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.border,
   },
   avatar: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    borderWidth: 3,
-    borderColor: '#C2E5D4',
-    backgroundColor: '#EAF6F0',
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: '#EEF2EC',
     marginBottom: 8,
   },
   badgeWrapper: {
     marginBottom: 6,
   },
   userName: {
-    fontSize: 20,
-    fontWeight: '900',
+    fontSize: 19,
+    fontWeight: '700',
     color: Colors.textDark,
     marginBottom: 2,
   },
@@ -311,18 +315,15 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   bioContainer: {
-    backgroundColor: '#F8FAF6',
-    padding: 12,
-    borderRadius: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+    paddingTop: 10,
     width: '100%',
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#EEF3EA',
+    marginBottom: 14,
   },
   bioText: {
-    fontSize: 12,
-    color: Colors.textDark,
-    fontStyle: 'italic',
+    fontSize: 12.5,
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -331,12 +332,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-    backgroundColor: '#F8FAF6',
-    borderRadius: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 10,
+    backgroundColor: Colors.background,
+    borderRadius: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 8,
     borderWidth: 1,
-    borderColor: '#EEF3EA',
+    borderColor: Colors.border,
   },
   ribbonItem: {
     flex: 1,
@@ -344,34 +345,32 @@ const styles = StyleSheet.create({
   },
   ribbonNumber: {
     fontSize: 16,
-    fontWeight: '900',
-    color: Colors.primary,
+    fontWeight: '700',
+    color: Colors.textDark,
   },
   ribbonLabel: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
     marginTop: 2,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   ribbonDivider: {
-    width: 1,
+    width: StyleSheet.hairlineWidth,
     height: 24,
     backgroundColor: Colors.border,
   },
   sectionCard: {
     backgroundColor: Colors.white,
-    borderRadius: 18,
-    padding: 18,
+    borderRadius: 12,
+    padding: 16,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   cardHeading: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
-    marginBottom: 14,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    marginBottom: 12,
   },
   infoRow: {
     flexDirection: 'row',
@@ -453,30 +452,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: Colors.white,
-    paddingVertical: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: Colors.primary,
+    paddingVertical: 13,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#D5DDD3',
   },
   editProfileBtnText: {
     fontSize: 14,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: Colors.errorBg,
-    paddingVertical: 14,
-    borderRadius: 14,
+    backgroundColor: Colors.white,
+    paddingVertical: 13,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#F3C7C3',
   },
   logoutBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.error,
   },
 });

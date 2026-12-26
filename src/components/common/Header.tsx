@@ -37,77 +37,70 @@ export const Header: React.FC<HeaderProps> = ({
             style={styles.backButton}
             onPress={handleBack}
             activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={22} color={Colors.primary} />
+            <Ionicons name="arrow-back" size={22} color={Colors.textDark} />
           </TouchableOpacity>
-        ) : (
-          <View style={styles.placeholder} />
-        )}
+        ) : null}
 
         <View style={styles.titleContainer}>
           <Text style={styles.title} numberOfLines={1}>
             {title}
           </Text>
+          {subtitle ? (
+            <Text style={styles.subtitle} numberOfLines={2}>
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
 
         {rightElement ? (
           <View style={styles.rightContainer}>{rightElement}</View>
-        ) : (
-          <View style={styles.placeholder} />
-        )}
+        ) : null}
       </View>
-
-      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 16,
-    backgroundColor: Colors.background,
+    paddingBottom: 12,
+    backgroundColor: Colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: Colors.white,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   titleContainer: {
     flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 8,
   },
   title: {
     fontSize: 18,
     fontWeight: '700',
     color: Colors.textDark,
-  },
-  placeholder: {
-    width: 40,
-  },
-  rightContainer: {
-    minWidth: 40,
-    alignItems: 'flex-end',
+    letterSpacing: -0.2,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 12,
     color: Colors.textSecondary,
-    textAlign: 'center',
-    marginTop: 6,
-    lineHeight: 18,
+    marginTop: 2,
+    lineHeight: 16,
+  },
+  rightContainer: {
+    alignItems: 'flex-end',
   },
 });

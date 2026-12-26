@@ -77,10 +77,10 @@ export default function BrowseCropsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Browse Crop Listings</Text>
+        <View style={{ flex: 1, paddingRight: 10 }}>
+          <Text style={styles.title}>Marketplace</Text>
           <Text style={styles.subtitle}>
-            Direct farm gate harvests listed across Sri Lanka
+            Fresh harvests across Sri Lanka
           </Text>
         </View>
 
@@ -337,57 +337,61 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
     backgroundColor: Colors.white,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
   },
   title: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
+    letterSpacing: -0.2,
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 12.5,
     color: Colors.textSecondary,
     marginTop: 2,
   },
   filterToggleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#F0F5F2',
-    paddingHorizontal: 12,
+    gap: 5,
+    backgroundColor: Colors.white,
+    paddingHorizontal: 11,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#D4E8DC',
+    borderColor: '#D5DDD3',
   },
   filterToggleBtnActive: {
     backgroundColor: Colors.primary,
     borderColor: Colors.primary,
   },
   filterToggleBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
   filterToggleBtnTextActive: {
     color: Colors.white,
   },
   searchSection: {
     backgroundColor: Colors.white,
-    paddingHorizontal: 20,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
+    paddingHorizontal: 18,
+    paddingTop: 10,
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.background,
-    borderRadius: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
     paddingHorizontal: 12,
     height: 42,
     gap: 8,
@@ -395,7 +399,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 13.5,
     color: Colors.textDark,
   },
   categoryScroll: {
@@ -411,8 +415,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   categoryPillActive: {
-    backgroundColor: Colors.orangeDark,
-    borderColor: Colors.orangeDark,
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   categoryPillText: {
     fontSize: 12,

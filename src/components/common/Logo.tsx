@@ -14,34 +14,36 @@ export const Logo: React.FC<LogoProps> = ({
   showTagline = true,
   light = false,
 }) => {
-  const iconSize = size === 'small' ? 24 : size === 'large' ? 44 : 32;
+  const iconSize = size === 'small' ? 18 : size === 'large' ? 28 : 22;
   const textSize = size === 'small' ? 18 : size === 'large' ? 28 : 22;
-  const badgeSize = size === 'small' ? 10 : 12;
+  const boxSize = size === 'small' ? 32 : size === 'large' ? 48 : 40;
 
   const textColor = light ? Colors.white : Colors.primary;
-  const subColor = light ? '#C2DFD2' : Colors.textSecondary;
+  const subColor = light ? 'rgba(255,255,255,0.78)' : Colors.textSecondary;
 
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <View style={[styles.iconContainer, size === 'large' && styles.iconLarge]}>
-          <Ionicons name="leaf" size={iconSize} color={light ? Colors.orange : Colors.primary} />
-          <View style={styles.dotOverlay}>
-            <Ionicons name="flash" size={iconSize * 0.45} color={Colors.orange} />
-          </View>
+        <View
+          style={[
+            styles.iconBox,
+            {
+              width: boxSize,
+              height: boxSize,
+              borderRadius: Math.round(boxSize * 0.28),
+              backgroundColor: light ? 'rgba(255,255,255,0.16)' : Colors.primary,
+            },
+          ]}
+        >
+          <Ionicons name="leaf-outline" size={iconSize} color={light ? '#F2B866' : '#FFFFFF'} />
         </View>
         <View style={styles.textGroup}>
-          <View style={styles.titleRow}>
-            <Text style={[styles.title, { fontSize: textSize, color: textColor }]}>
-              CROP<Text style={{ color: Colors.orange }}>CONNECT</Text>
-            </Text>
-            <View style={styles.countryPill}>
-              <Text style={[styles.countryText, { fontSize: badgeSize }]}>LK 🇱🇰</Text>
-            </View>
-          </View>
+          <Text style={[styles.title, { fontSize: textSize, color: textColor }]}>
+            Crop<Text style={{ color: light ? '#F2B866' : Colors.orangeDark }}>Connect</Text>
+          </Text>
           {showTagline && (
             <Text style={[styles.tagline, { color: subColor }]}>
-              AI-Powered Crop Rescue & Fair-Price Matcher
+              Sri Lanka Agricultural Market
             </Text>
           )}
         </View>
@@ -58,56 +60,22 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
-  iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: '#EAF6F0',
+  iconBox: {
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-    borderWidth: 1.5,
-    borderColor: '#C3E7D5',
-  },
-  iconLarge: {
-    width: 68,
-    height: 68,
-    borderRadius: 20,
-  },
-  dotOverlay: {
-    position: 'absolute',
-    top: 2,
-    right: 2,
   },
   textGroup: {
     justifyContent: 'center',
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
   title: {
     fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  countryPill: {
-    backgroundColor: '#FFF2DE',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#F7D6A3',
-  },
-  countryText: {
-    fontWeight: '700',
-    color: '#A05C06',
+    letterSpacing: -0.4,
   },
   tagline: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
-    marginTop: 2,
+    marginTop: 1,
   },
 });

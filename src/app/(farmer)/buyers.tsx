@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   RefreshControl,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFarmer } from '../../context/FarmerContext';
@@ -25,6 +26,7 @@ const DISTRICT_QUICK_FILTERS = [
 ];
 
 export default function NearbyBuyersScreen() {
+  const router = useRouter();
   const { buyers, refreshData } = useFarmer();
   const [search, setSearch] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
@@ -36,12 +38,17 @@ export default function NearbyBuyersScreen() {
     setRefreshing(false);
   };
 
+  const getDistrictCount = (district: string) =>
+    district === 'All' ? buyers.length : buyers.filter(b => b.district === district).length;
+
   const filteredBuyers = buyers.filter(b => {
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      b.businessName.toLowerCase().includes(search.toLowerCase()) ||
-      b.requiredCrop.toLowerCase().includes(search.toLowerCase()) ||
-      b.district.toLowerCase().includes(search.toLowerCase()) ||
-      b.businessType.toLowerCase().includes(search.toLowerCase());
+      !q ||
+      b.businessName.toLowerCase().includes(q) ||
+      b.requiredCrop.toLowerCase().includes(q) ||
+      b.district.toLowerCase().includes(q) ||
+      b.businessType.toLowerCase().includes(q);
 
     const matchesDistrict =
       selectedDistrict === 'All' ? true : b.district === selectedDistrict;
@@ -51,52 +58,56 @@ export default function NearbyBuyersScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
+      {/* Top Bar */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Nearby Commercial Buyers</Text>
-          <Text style={styles.subtitle}>
-            Direct procurement agents & supermarkets ready for sourcing
-          </Text>
+        <Text style={styles.title}>Buyers</Text>
+
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={styles.headerBtn}
+            onPress={() => router.push('/farmer/nearby-buyers' as any)}
+            activeOpacity={0.75}
+          >
+            <Ionicons name="options-outline" size={15} color={Colors.textDark} />
+            <Text style={styles.headerBtnText}>Match</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.headerMapBtn}
+            onPress={() => router.push('/map' as any)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="map-outline" size={15} color={Colors.white} />
+            <Text style={styles.headerMapBtnText}>Map</Text>
+          </TouchableOpacity>
         </View>
       </View>
 
-      {/* Filter Section */}
-      <View style={styles.filterSection}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search" size={17} color={Colors.textMuted} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search buyer name, required crop, district..."
-            placeholderTextColor={Colors.textMuted}
-            value={search}
-            onChangeText={setSearch}
-          />
-          {search ? (
-            <TouchableOpacity onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={16} color={Colors.textMuted} />
-            </TouchableOpacity>
-          ) : null}
-        </View>
-
-        {/* District Filter Chips */}
+      {/* District Underline Tabs */}
+      <View style={styles.tabBar}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.districtChipsRow}
+          contentContainerStyle={styles.tabRow}
         >
           {DISTRICT_QUICK_FILTERS.map(district => {
             const isSelected = selectedDistrict === district;
+            const count = getDistrictCount(district);
             return (
               <TouchableOpacity
                 key={district}
-                style={[styles.chip, isSelected && styles.chipSelected]}
+                style={[styles.tabItem, isSelected && styles.tabItemActive]}
                 onPress={() => setSelectedDistrict(district)}
                 activeOpacity={0.7}
               >
-                <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
+                <Text style={[styles.tabLabel, isSelected && styles.tabLabelActive]}>
                   {district}
                 </Text>
+                {count > 0 && (
+                  <Text style={[styles.tabCount, isSelected && styles.tabCountActive]}>
+                    {count}
+                  </Text>
+                )}
               </TouchableOpacity>
             );
           })}
@@ -109,21 +120,54 @@ export default function NearbyBuyersScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <View style={styles.resultSummaryRow}>
-          <Text style={styles.resultSummaryText}>
-            Showing {filteredBuyers.length} verified commercial purchasers
-          </Text>
+        {/* Search Input */}
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={16} color={Colors.textMuted} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search buyer, crop needed, or district"
+            placeholderTextColor={Colors.textMuted}
+            value={search}
+            onChangeText={setSearch}
+          />
+          {search ? (
+            <TouchableOpacity
+              onPress={() => setSearch('')}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="close-circle" size={16} color={Colors.textMuted} />
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {filteredBuyers.length > 0 ? (
-          filteredBuyers.map(buyer => <BuyerCard key={buyer.id} buyer={buyer} />)
+          <>
+            <Text style={styles.resultMeta}>
+              {filteredBuyers.length} {filteredBuyers.length === 1 ? 'buyer' : 'buyers'} available
+            </Text>
+            {filteredBuyers.map(buyer => (
+              <BuyerCard key={buyer.id} buyer={buyer} />
+            ))}
+          </>
         ) : (
           <View style={styles.emptyContainer}>
-            <Ionicons name="search-outline" size={38} color={Colors.textMuted} />
-            <Text style={styles.emptyTitle}>No buyers found</Text>
+            <Ionicons name="storefront-outline" size={30} color={Colors.textMuted} style={{ marginBottom: 6 }} />
+            <Text style={styles.emptyTitle}>No buyers match</Text>
             <Text style={styles.emptySubtitle}>
-              Try selecting a different district or adjusting search terms.
+              Try another district tab or clear your search.
             </Text>
+            {(search || selectedDistrict !== 'All') && (
+              <TouchableOpacity
+                style={styles.resetBtn}
+                onPress={() => {
+                  setSearch('');
+                  setSelectedDistrict('All');
+                }}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.resetBtnText}>Show all buyers</Text>
+              </TouchableOpacity>
+            )}
           </View>
         )}
       </ScrollView>
@@ -137,84 +181,127 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingVertical: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 18,
+    paddingTop: 12,
+    paddingBottom: 12,
     backgroundColor: Colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.textDark,
+    letterSpacing: -0.3,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#D5DDD3',
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  headerBtnText: {
+    fontSize: 12.5,
+    fontWeight: '600',
     color: Colors.textDark,
   },
-  subtitle: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    marginTop: 2,
+  headerMapBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 8,
   },
-  filterSection: {
+  headerMapBtnText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: Colors.white,
+  },
+  tabBar: {
     backgroundColor: Colors.white,
-    paddingHorizontal: 20,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+  },
+  tabRow: {
+    paddingHorizontal: 18,
+    gap: 20,
+  },
+  tabItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 11,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  tabItemActive: {
+    borderBottomColor: Colors.primary,
+  },
+  tabLabel: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: Colors.textSecondary,
+  },
+  tabLabelActive: {
+    fontWeight: '700',
+    color: Colors.textDark,
+  },
+  tabCount: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: Colors.textMuted,
+  },
+  tabCountActive: {
+    color: Colors.primary,
+    fontWeight: '600',
+  },
+  listContainer: {
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 36,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.background,
-    borderRadius: 12,
+    backgroundColor: Colors.white,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
     paddingHorizontal: 12,
     height: 42,
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 13.5,
     color: Colors.textDark,
   },
-  districtChipsRow: {
-    gap: 8,
-    paddingVertical: 2,
-  },
-  chip: {
-    backgroundColor: Colors.background,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  chipSelected: {
-    backgroundColor: Colors.secondary,
-    borderColor: Colors.secondary,
-  },
-  chipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
-  chipTextSelected: {
-    color: Colors.white,
-  },
-  listContainer: {
-    padding: 20,
-    paddingBottom: 36,
-  },
-  resultSummaryRow: {
-    marginBottom: 12,
-  },
-  resultSummaryText: {
+  resultMeta: {
     fontSize: 12,
     color: Colors.textMuted,
-    fontWeight: '600',
+    fontWeight: '500',
+    marginBottom: 10,
   },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 48,
+    paddingVertical: 52,
+    paddingHorizontal: 20,
     gap: 6,
   },
   emptyTitle: {
@@ -227,5 +314,20 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     textAlign: 'center',
     maxWidth: 240,
+    lineHeight: 19,
+  },
+  resetBtn: {
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: '#D5DDD3',
+    backgroundColor: Colors.white,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  resetBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
 });

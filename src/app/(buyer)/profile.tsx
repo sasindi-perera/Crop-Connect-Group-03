@@ -57,7 +57,7 @@ export default function BuyerProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -173,20 +173,18 @@ export default function BuyerProfileScreen() {
 
         {/* Menu Navigation Items */}
         <View style={[styles.sectionCard, Shadows.card]}>
-          <Text style={styles.sectionTitle}>Buyer Sourcing Hub</Text>
+          <Text style={styles.sectionTitle}>Buyer menu</Text>
 
           <TouchableOpacity
             style={styles.menuItem}
             onPress={() => router.push('/buyer/saved' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="bookmark" size={18} color={Colors.orange} />
-            </View>
-            <Text style={styles.menuLabel}>Bookmarked Crop Listings</Text>
+            <Ionicons name="bookmark-outline" size={18} color={Colors.primary} style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Saved listings</Text>
             <View style={styles.menuRight}>
-              <Text style={styles.menuBadgeText}>{savedCropIds.length} items</Text>
-              <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+              <Text style={styles.menuBadgeText}>{savedCropIds.length}</Text>
+              <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
             </View>
           </TouchableOpacity>
 
@@ -195,11 +193,9 @@ export default function BuyerProfileScreen() {
             onPress={() => router.push('/buyer/farmers' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: Colors.farmerBg }]}>
-              <Ionicons name="people" size={18} color={Colors.secondary} />
-            </View>
-            <Text style={styles.menuLabel}>Find & Contact Farmers</Text>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            <Ionicons name="people-outline" size={18} color={Colors.primary} style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Find farmers</Text>
+            <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -207,30 +203,26 @@ export default function BuyerProfileScreen() {
             onPress={() => router.push('/buyer/notifications' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#E0F2FE' }]}>
-              <Ionicons name="notifications" size={18} color={Colors.info} />
-            </View>
-            <Text style={styles.menuLabel}>Trade & Offer Notifications</Text>
+            <Ionicons name="notifications-outline" size={18} color={Colors.primary} style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Notifications</Text>
             <View style={styles.menuRight}>
               {unreadNotifsCount > 0 ? (
                 <View style={styles.notifBadge}>
                   <Text style={styles.notifBadgeText}>{unreadNotifsCount}</Text>
                 </View>
               ) : null}
-              <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+              <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
             </View>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.menuItem}
-            onPress={() => router.push('/auth/profile-setup' as any)}
+            style={[styles.menuItem, { borderBottomWidth: 0 }]}
+            onPress={() => router.push('/profile-setup' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#F1F5F9' }]}>
-              <Ionicons name="settings-outline" size={18} color={Colors.text} />
-            </View>
-            <Text style={styles.menuLabel}>Edit Business Profile</Text>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            <Ionicons name="settings-outline" size={18} color={Colors.primary} style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Edit business profile</Text>
+            <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
           </TouchableOpacity>
         </View>
 
@@ -238,13 +230,13 @@ export default function BuyerProfileScreen() {
         <TouchableOpacity
           style={styles.logoutBtn}
           onPress={handleLogout}
-          activeOpacity={0.8}
+          activeOpacity={0.75}
         >
-          <Ionicons name="log-out-outline" size={20} color="#DC2626" />
-          <Text style={styles.logoutText}>Sign Out of Buyer Account</Text>
+          <Ionicons name="log-out-outline" size={18} color={Colors.error} />
+          <Text style={styles.logoutText}>Sign out</Text>
         </TouchableOpacity>
 
-        <Text style={styles.versionText}>CROPCONNECT v1.0.0 • Fair-Price Agricultural Network</Text>
+        <Text style={styles.versionText}>CropConnect · Sri Lanka</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -410,19 +402,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
-  menuIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: BorderRadius.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Spacing.md,
+  menuIcon: {
+    marginRight: 12,
   },
   menuLabel: {
     flex: 1,
-    fontSize: FontSize.sm,
-    fontWeight: '600',
-    color: Colors.text,
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.textDark,
   },
   menuRight: {
     flexDirection: 'row',
@@ -430,36 +417,37 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   menuBadgeText: {
-    fontSize: FontSize.xs,
+    fontSize: 12.5,
     color: Colors.textMuted,
+    fontWeight: '600',
   },
   notifBadge: {
-    backgroundColor: Colors.orange,
+    backgroundColor: Colors.primary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 10,
   },
   notifBadgeText: {
     color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 10.5,
+    fontWeight: '600',
   },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: BorderRadius.md,
-    paddingVertical: Spacing.md,
-    gap: Spacing.xs,
-    marginTop: Spacing.xs,
+    borderColor: '#F3C7C3',
+    borderRadius: 12,
+    paddingVertical: 13,
+    gap: 8,
+    marginTop: 4,
   },
   logoutText: {
-    color: '#DC2626',
-    fontWeight: '700',
-    fontSize: FontSize.sm,
+    color: Colors.error,
+    fontWeight: '600',
+    fontSize: 14,
   },
   versionText: {
     textAlign: 'center',

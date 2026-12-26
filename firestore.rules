@@ -129,5 +129,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    // 10. Registered Agricultural Markets & Dedicated Economic Centres
+    match /markets/{marketId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
   }
 }

@@ -14,20 +14,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { useBuyer } from '../../context/BuyerContext';
-import { Colors, Shadows } from '../../constants/theme';
+import { Colors } from '../../constants/theme';
 import { BuyerCropCard } from '../../components/buyer/BuyerCropCard';
 import { FarmerCard } from '../../components/buyer/FarmerCard';
-import { BuyerStatCard } from '../../components/buyer/BuyerStatCard';
+import { SRI_LANKAN_CROP_CATALOG, PRODUCT_COLLECTION_BANNERS } from '../../constants/crops';
+import { SRI_LANKAN_MARKETS } from '../../services/locationService';
 
-const POPULAR_SL_CROPS = [
-  { name: 'Rice / Paddy', icon: 'nutrition', color: '#D97706' },
-  { name: 'Tomatoes', icon: 'flower', color: '#DC2626' },
-  { name: 'Onions', icon: 'cube', color: '#B45309' },
-  { name: 'Carrots', icon: 'leaf', color: '#EA580C' },
-  { name: 'Potatoes', icon: 'layers', color: '#854D0E' },
-  { name: 'Green Chillies', icon: 'flash', color: '#16A34A' },
-  { name: 'Bananas', icon: 'sunny', color: '#CA8A04' },
-];
+const FEATURED_PRODUCE = [
+  'Rice',
+  'Tomato',
+  'Big Onion',
+  'Red Onion',
+  'Carrot',
+  'Potato',
+  'Green Chilli',
+  'Banana',
+  'Mango',
+  'Papaya',
+]
+  .map(name => SRI_LANKAN_CROP_CATALOG.find(c => c.name === name))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
 export default function BuyerDashboardScreen() {
   const router = useRouter();
@@ -52,15 +58,24 @@ export default function BuyerDashboardScreen() {
     setRefreshing(false);
   };
 
-  const recentCrops = crops.slice(0, 3);
+  const recentCrops = search.trim()
+    ? crops.filter(
+        c =>
+          c.cropName.toLowerCase().includes(search.toLowerCase()) ||
+          c.district.toLowerCase().includes(search.toLowerCase()) ||
+          c.category.toLowerCase().includes(search.toLowerCase())
+      )
+    : crops.slice(0, 3);
+
   const recommendedFarmers = farmers.slice(0, 2);
+  const marketHeroImg = PRODUCT_COLLECTION_BANNERS[3].imageUrl;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Top Bar */}
-      <View style={styles.headerBar}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      {/* Clean top bar */}
+      <View style={styles.header}>
         <TouchableOpacity
-          style={styles.profileBrief}
+          style={styles.profileRow}
           onPress={() => router.push('/(buyer)/profile' as any)}
           activeOpacity={0.8}
         >
@@ -72,32 +87,31 @@ export default function BuyerDashboardScreen() {
             }}
             style={styles.avatar}
           />
-          <View style={styles.titleInfo}>
-            <View style={styles.greetingRow}>
-              <Text style={styles.greetingText}>Welcome,</Text>
-              <View style={styles.buyerBadge}>
-                <Text style={styles.buyerBadgeText}>COMMERCIAL BUYER</Text>
-              </View>
-            </View>
+          <View style={styles.profileText}>
             <Text style={styles.businessName} numberOfLines={1}>
-              {user?.businessName || user?.name || 'Lanka Fresh Supermarkets'}
+              {user?.businessName || user?.name || 'Commercial Buyer'}
             </Text>
-            <Text style={styles.locationText}>
-              <Ionicons name="location" size={11} color={Colors.textMuted} /> {user?.district || 'Colombo Hub'}
-            </Text>
+            <View style={styles.locationLine}>
+              <Ionicons name="location-outline" size={12} color="#637169" />
+              <Text style={styles.locationText} numberOfLines={1}>
+                Buyer · {user?.district || 'Colombo'}
+              </Text>
+            </View>
           </View>
         </TouchableOpacity>
 
-        {/* Notifications Icon with Badge */}
         <TouchableOpacity
-          style={styles.notifBtn}
+          style={styles.bellBtn}
           onPress={() => router.push('/buyer/notifications' as any)}
-          activeOpacity={0.7}
+          activeOpacity={0.75}
+          accessibilityLabel="Notifications"
         >
-          <Ionicons name="notifications-outline" size={22} color={Colors.primary} />
+          <Ionicons name="notifications-outline" size={21} color="#13241B" />
           {unreadNotifsCount > 0 && (
-            <View style={styles.notifBadge}>
-              <Text style={styles.notifBadgeText}>{unreadNotifsCount}</Text>
+            <View style={styles.bellBadge}>
+              <Text style={styles.bellBadgeText}>
+                {unreadNotifsCount > 9 ? '9+' : unreadNotifsCount}
+              </Text>
             </View>
           )}
         </TouchableOpacity>
@@ -108,185 +122,171 @@ export default function BuyerDashboardScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {/* Search Bar */}
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={Colors.textMuted} />
+        {/* Search */}
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={18} color="#7A867E" />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search farm crops, districts, suppliers..."
-            placeholderTextColor={Colors.textMuted}
+            placeholder="Search fresh crops, districts, or growers"
+            placeholderTextColor="#7A867E"
             value={search}
             onChangeText={setSearch}
             onSubmitEditing={() => router.push('/(buyer)/browse' as any)}
           />
-          <TouchableOpacity
-            style={styles.filterBtn}
-            onPress={() => router.push('/(buyer)/browse' as any)}
-          >
-            <Ionicons name="options-outline" size={18} color={Colors.orangeDark} />
-          </TouchableOpacity>
+          {search ? (
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
+              <Ionicons name="close-circle" size={17} color="#7A867E" />
+            </TouchableOpacity>
+          ) : null}
         </View>
 
-        {/* Dashboard 4 Summary Cards */}
-        <View style={styles.summaryGrid}>
-          <View style={styles.summaryRow}>
-            <BuyerStatCard
-              label="Available Crops"
-              value={totalAvailableCropsCount}
-              subtitle="Live on market"
-              iconName="leaf"
-              variant="green"
+        {/* Aligned 2x2 summary grid inside one calm card */}
+        <View style={styles.statsCard}>
+          <View style={styles.statsRow}>
+            <TouchableOpacity
+              style={styles.statCell}
               onPress={() => router.push('/(buyer)/browse' as any)}
-            />
-            <BuyerStatCard
-              label="Sent Offers"
-              value={sentOffersCount}
-              subtitle="Pending response"
-              iconName="pricetags"
-              variant="orange"
+              activeOpacity={0.75}
+            >
+              <Text style={styles.statValue}>{totalAvailableCropsCount}</Text>
+              <Text style={styles.statLabel}>Available lots</Text>
+            </TouchableOpacity>
+            <View style={styles.statVDivider} />
+            <TouchableOpacity
+              style={styles.statCell}
               onPress={() => router.push('/(buyer)/offers' as any)}
-            />
+              activeOpacity={0.75}
+            >
+              <Text style={styles.statValue}>{sentOffersCount}</Text>
+              <Text style={styles.statLabel}>Sent offers</Text>
+            </TouchableOpacity>
           </View>
-
-          <View style={styles.summaryRow}>
-            <BuyerStatCard
-              label="Accepted Bids"
-              value={acceptedOffersCount}
-              subtitle="Ready for dispatch"
-              iconName="checkmark-done-circle"
-              variant="purple"
+          <View style={styles.statHDivider} />
+          <View style={styles.statsRow}>
+            <TouchableOpacity
+              style={styles.statCell}
               onPress={() => router.push('/(buyer)/offers' as any)}
-            />
-            <BuyerStatCard
-              label="Purchase Reqs"
-              value={activeRequirementsCount}
-              subtitle="Active demands"
-              iconName="document-text"
-              variant="blue"
+              activeOpacity={0.75}
+            >
+              <Text style={styles.statValue}>{acceptedOffersCount}</Text>
+              <Text style={styles.statLabel}>Accepted bids</Text>
+            </TouchableOpacity>
+            <View style={styles.statVDivider} />
+            <TouchableOpacity
+              style={styles.statCell}
               onPress={() => router.push('/(buyer)/requirements' as any)}
-            />
+              activeOpacity={0.75}
+            >
+              <Text style={styles.statValue}>{activeRequirementsCount}</Text>
+              <Text style={styles.statLabel}>Open requests</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Quick Actions (4 Buttons) */}
+        {/* Browse by crop — real unique photographs */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-        </View>
-        <View style={styles.quickActionsGrid}>
-          <TouchableOpacity
-            style={[styles.quickActionItem, { backgroundColor: '#EAF6F0' }]}
-            onPress={() => router.push('/(buyer)/browse' as any)}
-            activeOpacity={0.8}
-          >
-            <View style={[styles.actionIconBox, { backgroundColor: Colors.secondary }]}>
-              <Ionicons name="grid" size={18} color={Colors.white} />
-            </View>
-            <Text style={styles.actionItemText}>Browse Crops</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.quickActionItem, { backgroundColor: '#FEF4E8' }]}
-            onPress={() => router.push('/buyer/farmers' as any)}
-            activeOpacity={0.8}
-          >
-            <View style={[styles.actionIconBox, { backgroundColor: Colors.orangeDark }]}>
-              <Ionicons name="people" size={18} color={Colors.white} />
-            </View>
-            <Text style={styles.actionItemText}>Find Farmers</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.quickActionItem, { backgroundColor: '#EBF3FB' }]}
-            onPress={() => router.push('/buyer/requirement-post' as any)}
-            activeOpacity={0.8}
-          >
-            <View style={[styles.actionIconBox, { backgroundColor: Colors.info }]}>
-              <Ionicons name="add-circle" size={18} color={Colors.white} />
-            </View>
-            <Text style={styles.actionItemText}>Post Request</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.quickActionItem, { backgroundColor: '#F3E8FF' }]}
-            onPress={() => router.push('/(buyer)/offers' as any)}
-            activeOpacity={0.8}
-          >
-            <View style={[styles.actionIconBox, { backgroundColor: '#7C3AED' }]}>
-              <Ionicons name="pricetags" size={18} color={Colors.white} />
-            </View>
-            <Text style={styles.actionItemText}>My Offers</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Phase 5: Location-Based Proximity & Map Banner */}
-        <View style={[styles.mapPromoCard, Shadows.card]}>
-          <View style={styles.mapPromoHeader}>
-            <View style={styles.mapPromoIconBox}>
-              <Ionicons name="map" size={20} color={Colors.orange} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.mapPromoTitle}>Nearby Farmer Proximity Matcher</Text>
-              <Text style={styles.mapPromoSubtitle}>
-                Match farmgate lots by transport transit radius and target pricing
-              </Text>
-            </View>
-          </View>
-          <View style={styles.mapPromoBtnRow}>
-            <TouchableOpacity
-              style={styles.mapPromoPrimaryBtn}
-              onPress={() => router.push('/buyer/nearby-farmers' as any)}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="sparkles" size={14} color="#FFFFFF" />
-              <Text style={styles.mapPromoPrimaryText}>Match Farmgate Crops</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.mapPromoOutlineBtn}
-              onPress={() => router.push('/map' as any)}
-              activeOpacity={0.8}
-            >
-              <Ionicons name="locate-outline" size={14} color={Colors.primary} />
-              <Text style={styles.mapPromoOutlineText}>Agri Map</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Popular Sri Lankan Crops Horizontal Chips */}
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Popular Crops in Sri Lanka</Text>
+          <Text style={styles.sectionTitle}>Shop by produce</Text>
           <TouchableOpacity onPress={() => router.push('/(buyer)/browse' as any)}>
-            <Text style={styles.seeAllText}>Browse All</Text>
+            <Text style={styles.sectionLink}>Browse all</Text>
           </TouchableOpacity>
         </View>
 
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.popularCropsScroll}
+          contentContainerStyle={styles.produceScroll}
         >
-          {POPULAR_SL_CROPS.map((crop, i) => (
+          {FEATURED_PRODUCE.map(crop => (
             <TouchableOpacity
-              key={i}
-              style={styles.popularCropChip}
+              key={crop.name}
+              style={styles.produceItem}
               onPress={() => router.push('/(buyer)/browse' as any)}
-              activeOpacity={0.7}
+              activeOpacity={0.8}
             >
-              <View style={[styles.cropIconCircle, { backgroundColor: `${crop.color}15` }]}>
-                <Ionicons name={crop.icon as any} size={16} color={crop.color} />
-              </View>
-              <Text style={styles.popularCropName}>{crop.name}</Text>
+              <Image
+                source={{ uri: crop.imageUrl }}
+                style={styles.producePhoto}
+                resizeMode="cover"
+              />
+              <Text style={styles.produceLabel} numberOfLines={1}>
+                {crop.name}
+              </Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
-        {/* Recently Added Crop Listings */}
-        <View style={[styles.sectionHeaderRow, { marginTop: 16 }]}>
-          <View>
-            <Text style={styles.sectionTitle}>Recently Added Crop Listings</Text>
-            <Text style={styles.sectionSubtitle}>Direct farm gate listings from Sri Lankan growers</Text>
+        {/* Clean 2x2 quick actions */}
+        <Text style={styles.sectionTitleStandalone}>Procurement</Text>
+        <View style={styles.actionGrid}>
+          <TouchableOpacity
+            style={styles.actionTile}
+            onPress={() => router.push('/(buyer)/browse' as any)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="grid-outline" size={21} color={Colors.primary} />
+            <Text style={styles.actionTitle}>Browse lots</Text>
+            <Text style={styles.actionSub}>Filter by district</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionTile}
+            onPress={() => router.push('/buyer/requirement-post' as any)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="add-circle-outline" size={21} color={Colors.primary} />
+            <Text style={styles.actionTitle}>Post demand</Text>
+            <Text style={styles.actionSub}>Share quantity needed</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionTile}
+            onPress={() => router.push('/buyer/nearby-farmers' as any)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="people-outline" size={21} color={Colors.primary} />
+            <Text style={styles.actionTitle}>Nearby growers</Text>
+            <Text style={styles.actionSub}>Match by distance</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionTile}
+            onPress={() => router.push('/(buyer)/offers' as any)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="pricetags-outline" size={21} color={Colors.primary} />
+            <Text style={styles.actionTitle}>My offers</Text>
+            <Text style={styles.actionSub}>Track pending bids</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Photographic Economic Centres Banner */}
+        <TouchableOpacity
+          style={styles.marketBanner}
+          onPress={() => router.push('/map' as any)}
+          activeOpacity={0.88}
+        >
+          <Image source={{ uri: marketHeroImg }} style={styles.marketBannerImg} resizeMode="cover" />
+          <View style={styles.marketBannerShade} />
+          <View style={styles.marketBannerCopy}>
+            <Text style={styles.marketBannerTitle}>
+              {SRI_LANKAN_MARKETS.length} Registered Buying Centres
+            </Text>
+            <Text style={styles.marketBannerSub}>
+              View Economic Centres and nearby farm lots on the map
+            </Text>
           </View>
+          <View style={styles.marketBannerArrow}>
+            <Ionicons name="arrow-forward" size={16} color="#13241B" />
+          </View>
+        </TouchableOpacity>
+
+        {/* Recently added listings */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>
+            {search.trim() ? 'Search results' : 'Freshly listed harvests'}
+          </Text>
           <TouchableOpacity onPress={() => router.push('/(buyer)/browse' as any)}>
-            <Text style={styles.seeAllText}>See All ({crops.length})</Text>
+            <Text style={styles.sectionLink}>See all ({crops.length})</Text>
           </TouchableOpacity>
         </View>
 
@@ -294,25 +294,26 @@ export default function BuyerDashboardScreen() {
           recentCrops.map(crop => <BuyerCropCard key={crop.id} crop={crop} />)
         ) : (
           <View style={styles.emptyCard}>
-            <Ionicons name="leaf-outline" size={36} color={Colors.textMuted} />
-            <Text style={styles.emptyTitle}>No harvest listings available</Text>
+            <Ionicons name="leaf-outline" size={28} color="#88988F" />
+            <Text style={styles.emptyTitle}>No harvest listings found</Text>
           </View>
         )}
 
-        {/* Recommended Farmers */}
-        <View style={[styles.sectionHeaderRow, { marginTop: 12 }]}>
-          <View>
-            <Text style={styles.sectionTitle}>Recommended Farmers</Text>
-            <Text style={styles.sectionSubtitle}>Verified growers with recurring supply capacity</Text>
-          </View>
+        {/* Recommended farmers */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Growers to watch</Text>
           <TouchableOpacity onPress={() => router.push('/buyer/farmers' as any)}>
-            <Text style={styles.seeAllText}>View All ({farmers.length})</Text>
+            <Text style={styles.sectionLink}>View all ({farmers.length})</Text>
           </TouchableOpacity>
         </View>
 
-        {recommendedFarmers.map(farmer => (
-          <FarmerCard key={farmer.id} farmer={farmer} />
-        ))}
+        {recommendedFarmers.length > 0 ? (
+          recommendedFarmers.map(farmer => <FarmerCard key={farmer.id} farmer={farmer} />)
+        ) : (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>Pull down to load registered farmers</Text>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -321,284 +322,274 @@ export default function BuyerDashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#FAFBF8',
   },
-  headerBar: {
+  header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: Colors.white,
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: '#E5EAE3',
   },
-  profileBrief: {
+  profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     flex: 1,
+    marginRight: 12,
   },
   avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: '#FCD7A8',
-    backgroundColor: '#FEF4E8',
-  },
-  titleInfo: {
-    flex: 1,
-  },
-  greetingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  greetingText: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    fontWeight: '600',
-  },
-  buyerBadge: {
-    backgroundColor: '#FEF4E8',
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: '#FCD7A8',
-  },
-  buyerBadgeText: {
-    fontSize: 8,
-    fontWeight: '800',
-    color: Colors.orangeDark,
-    letterSpacing: 0.5,
-  },
-  businessName: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: Colors.textDark,
-  },
-  locationText: {
-    fontSize: 11,
-    color: Colors.textMuted,
-    marginTop: 1,
-  },
-  notifBtn: {
     width: 42,
     height: 42,
-    borderRadius: 12,
-    backgroundColor: '#F0F5F2',
+    borderRadius: 10,
+    backgroundColor: '#E5EAE3',
+  },
+  profileText: {
+    flex: 1,
+  },
+  businessName: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#13241B',
+    letterSpacing: -0.2,
+  },
+  locationLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginTop: 2,
+  },
+  locationText: {
+    fontSize: 12,
+    color: '#637169',
+  },
+  bellBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E3E8E1',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    marginLeft: 8,
   },
-  notifBadge: {
+  bellBadge: {
     position: 'absolute',
-    top: 6,
-    right: 6,
-    backgroundColor: Colors.error,
+    top: 4,
+    right: 4,
     minWidth: 16,
     height: 16,
     borderRadius: 8,
+    backgroundColor: Colors.error,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
-  notifBadgeText: {
-    color: Colors.white,
+  bellBadgeText: {
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   scrollContent: {
-    padding: 20,
-    paddingBottom: 36,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 32,
   },
-  searchBar: {
+  searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.white,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    height: 48,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: 16,
+    borderColor: '#DCE2DA',
+    paddingHorizontal: 12,
     gap: 8,
+    marginBottom: 14,
   },
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: Colors.textDark,
+    color: '#13241B',
   },
-  filterBtn: {
-    padding: 4,
-  },
-  summaryGrid: {
-    gap: 10,
+  statsCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E3E8E1',
     marginBottom: 20,
+    overflow: 'hidden',
   },
-  summaryRow: {
+  statsRow: {
     flexDirection: 'row',
-    gap: 10,
+    alignItems: 'center',
+  },
+  statCell: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#13241B',
+  },
+  statLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#637169',
+    marginTop: 2,
+  },
+  statVDivider: {
+    width: 1,
+    height: 36,
+    backgroundColor: '#E5EAE3',
+  },
+  statHDivider: {
+    height: 1,
+    backgroundColor: '#E5EAE3',
   },
   sectionHeader: {
-    marginBottom: 10,
-  },
-  sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-end',
+    alignItems: 'baseline',
     marginBottom: 10,
+    marginTop: 4,
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: Colors.textDark,
-  },
-  sectionSubtitle: {
-    fontSize: 11,
-    color: Colors.textMuted,
-    marginTop: 2,
-  },
-  seeAllText: {
-    fontSize: 13,
     fontWeight: '700',
+    color: '#13241B',
+    letterSpacing: -0.2,
+  },
+  sectionTitleStandalone: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#13241B',
+    letterSpacing: -0.2,
+    marginBottom: 10,
+  },
+  sectionLink: {
+    fontSize: 13,
+    fontWeight: '600',
     color: Colors.primary,
   },
-  quickActionsGrid: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 20,
+  produceScroll: {
+    gap: 12,
+    paddingBottom: 18,
   },
-  quickActionItem: {
-    flex: 1,
-    paddingVertical: 12,
+  produceItem: {
+    width: 74,
+    alignItems: 'center',
+  },
+  producePhoto: {
+    width: 66,
+    height: 66,
     borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+    backgroundColor: '#E5EAE3',
+    marginBottom: 6,
   },
-  actionIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionItemText: {
+  produceLabel: {
     fontSize: 11,
-    fontWeight: '700',
-    color: Colors.textDark,
+    fontWeight: '600',
+    color: '#2C3D34',
+    textAlign: 'center',
   },
-  popularCropsScroll: {
-    gap: 8,
-    paddingVertical: 4,
-    marginBottom: 16,
-  },
-  popularCropChip: {
+  actionGrid: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.white,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 10,
+    marginBottom: 18,
+  },
+  actionTile: {
+    width: '48.5%',
+    backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#E3E8E1',
+    padding: 14,
   },
-  cropIconCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+  actionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#13241B',
+    marginTop: 8,
+  },
+  actionSub: {
+    fontSize: 12,
+    color: '#637169',
+    marginTop: 2,
+  },
+  marketBanner: {
+    height: 110,
+    borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
+    justifyContent: 'flex-end',
+    marginBottom: 20,
+    backgroundColor: '#174D37',
+  },
+  marketBannerImg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+  },
+  marketBannerShade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(13, 38, 27, 0.56)',
+  },
+  marketBannerCopy: {
+    padding: 14,
+    paddingRight: 58,
+  },
+  marketBannerTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  marketBannerSub: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.88)',
+    marginTop: 2,
+  },
+  marketBannerArrow: {
+    position: 'absolute',
+    right: 14,
+    bottom: 14,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  popularCropName: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textDark,
   },
   emptyCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
-    padding: 24,
-    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: 16,
+    borderColor: '#E3E8E1',
+    padding: 20,
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 14,
   },
   emptyTitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
-    color: Colors.textMuted,
-    marginTop: 6,
-  },
-  mapPromoCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#FED7AA',
-    gap: 12,
-  },
-  mapPromoHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  mapPromoIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FDF4E7',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mapPromoTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textDark,
-  },
-  mapPromoSubtitle: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 1,
-  },
-  mapPromoBtnRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  mapPromoPrimaryBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.primary,
-    paddingVertical: 8,
-    borderRadius: 8,
-    gap: 4,
-  },
-  mapPromoPrimaryText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  mapPromoOutlineBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: 4,
-  },
-  mapPromoOutlineText: {
-    color: Colors.primary,
-    fontSize: 11,
-    fontWeight: '700',
+    color: '#637169',
   },
 });

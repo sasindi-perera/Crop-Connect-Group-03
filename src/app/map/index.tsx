@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,8 +13,9 @@ import { InteractiveMapView } from '../../components/location/InteractiveMapView
 import { useFarmer } from '../../context/FarmerContext';
 import { useBuyer } from '../../context/BuyerContext';
 import { useLocation } from '../../context/LocationContext';
-import { MapMarkerItem } from '../../types/location';
+import { MapMarkerItem, AgriMarketCentre } from '../../types/location';
 import { locationService, SRI_LANKAN_MARKETS } from '../../services/locationService';
+import { firebaseFirestoreService } from '../../services/firebaseFirestoreService';
 import { Colors, Spacing, FontSize, BorderRadius } from '../../constants/theme';
 
 export default function DedicatedMapScreen() {
@@ -22,22 +23,42 @@ export default function DedicatedMapScreen() {
   const { crops, buyers } = useFarmer();
   const { farmers } = useBuyer();
   const { userLocation } = useLocation();
+  const [markets, setMarkets] = useState<AgriMarketCentre[]>(SRI_LANKAN_MARKETS);
+
+  useEffect(() => {
+    let active = true;
+    firebaseFirestoreService
+      .getMarkets()
+      .then(list => {
+        if (active && list.length > 0) {
+          setMarkets(list);
+        }
+      })
+      .catch(() => {
+        // Fallback cleanly to SRI_LANKAN_MARKETS constant when rules or network are unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Combine markers for Farmers, Buyers, Crops, and Economic Centres
   const mapMarkers = useMemo(() => {
     const list: MapMarkerItem[] = [];
 
-    // 1. Dedicated Economic Centres
-    SRI_LANKAN_MARKETS.forEach((mkt) => {
+    // 1. Registered Dedicated Economic Centres & Wholesale Terminals
+    markets.forEach((mkt) => {
       list.push({
         id: mkt.id,
         type: 'market',
         title: mkt.name,
-        subtitle: `${mkt.type} • ${mkt.operatingHours}`,
+        subtitle: `${mkt.type}${mkt.address ? ` • ${mkt.address}` : ''} • ${mkt.operatingHours}`,
         coords: mkt.coords,
         district: mkt.district,
+        village: mkt.town,
         crops: mkt.keyCommodities,
-        phone: mkt.contactPhone,
+        phone: mkt.contactPhone || undefined,
+        isVerified: mkt.isRegisteredGovt,
       });
     });
 
@@ -93,7 +114,7 @@ export default function DedicatedMapScreen() {
     });
 
     return list;
-  }, [farmers, buyers, crops]);
+  }, [markets, farmers, buyers, crops]);
 
   return (
     <SafeAreaView style={styles.safeArea}>

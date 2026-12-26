@@ -27,9 +27,13 @@ export const BuyerCard: React.FC<BuyerCardProps> = ({ buyer, onEnquire }) => {
   };
 
   return (
-    <View style={[styles.card, Shadows.card]}>
-      {/* Top Header */}
-      <View style={styles.headerRow}>
+    <TouchableOpacity
+      style={[styles.card, Shadows.small]}
+      onPress={() => router.push(`/farmer/buyer/${buyer.id}` as any)}
+      activeOpacity={0.85}
+    >
+      {/* Top Row */}
+      <View style={styles.topRow}>
         <Image source={{ uri: buyer.avatarUrl }} style={styles.avatar} />
         <View style={styles.headerInfo}>
           <View style={styles.titleRow}>
@@ -37,236 +41,139 @@ export const BuyerCard: React.FC<BuyerCardProps> = ({ buyer, onEnquire }) => {
               {buyer.businessName}
             </Text>
             {buyer.verified && (
-              <Ionicons name="checkmark-circle" size={16} color={Colors.secondary} />
+              <Ionicons name="checkmark-circle" size={15} color={Colors.primary} />
             )}
           </View>
 
-          <Text style={styles.businessType}>{buyer.businessType}</Text>
-
-          <View style={styles.metaRow}>
-            <View style={styles.locationPill}>
-              <Ionicons name="location" size={11} color={Colors.textMuted} />
-              <Text style={styles.locationText}>{buyer.district}</Text>
-            </View>
-
-            <View style={styles.distanceBadge}>
-              <Ionicons name="navigate" size={11} color={Colors.secondary} />
-              <Text style={styles.distanceText}>{buyer.distanceKm} km away</Text>
-            </View>
-
-            <View style={styles.ratingBox}>
-              <Ionicons name="star" size={11} color={Colors.orange} />
-              <Text style={styles.ratingText}>{buyer.rating}</Text>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* Sourcing Requirement Box */}
-      <View style={styles.demandBox}>
-        <View style={styles.demandHeader}>
-          <Text style={styles.demandLabel}>URGENTLY SOURCING</Text>
-          <Text style={styles.priceCapText}>Up to LKR {buyer.maxPricePerKg}/kg</Text>
-        </View>
-
-        <View style={styles.demandContent}>
-          <View style={styles.cropTag}>
-            <Ionicons name="leaf" size={13} color={Colors.primary} />
-            <Text style={styles.cropTagText}>{buyer.requiredCrop}</Text>
-          </View>
-          <Text style={styles.qtyNeededText}>
-            Needs: <Text style={styles.qtyBold}>{buyer.requiredQuantityKg.toLocaleString()} kg</Text>
+          <Text style={styles.metaText} numberOfLines={1}>
+            {buyer.businessType} · {buyer.district}
+            {buyer.distanceKm ? ` · ${buyer.distanceKm} km` : ''}
           </Text>
+
+          <View style={styles.needRow}>
+            <Text style={styles.needText} numberOfLines={1}>
+              Needs <Text style={styles.needBold}>{buyer.requiredCrop}</Text> ({buyer.requiredQuantityKg.toLocaleString()} kg)
+            </Text>
+            <Text style={styles.priceCap}>Up to LKR {buyer.maxPricePerKg}</Text>
+          </View>
         </View>
       </View>
 
-      {/* Action Buttons */}
+      {/* Hairline Footer Actions */}
       <View style={styles.actionRow}>
         <TouchableOpacity
-          style={styles.callBtn}
+          style={styles.actionBtn}
           onPress={handleCall}
           activeOpacity={0.7}
         >
-          <Ionicons name="call" size={14} color={Colors.white} />
-          <Text style={styles.callBtnText}>Contact</Text>
+          <Ionicons name="call-outline" size={14} color={Colors.primary} />
+          <Text style={styles.callBtnText}>Call</Text>
         </TouchableOpacity>
 
+        <View style={styles.actionDivider} />
+
         <TouchableOpacity
-          style={styles.profileBtn}
+          style={styles.actionBtn}
           onPress={() => router.push(`/farmer/buyer/${buyer.id}` as any)}
           activeOpacity={0.7}
         >
-          <Text style={styles.profileBtnText}>View Profile</Text>
-          <Ionicons name="chevron-forward" size={14} color={Colors.primary} />
+          <Text style={styles.profileBtnText}>View profile</Text>
+          <Ionicons name="chevron-forward" size={13} color={Colors.textMuted} />
         </TouchableOpacity>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.white,
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
-    marginBottom: 14,
+    overflow: 'hidden',
+    marginBottom: 10,
   },
-  headerRow: {
+  topRow: {
     flexDirection: 'row',
+    padding: 13,
     gap: 12,
-    marginBottom: 12,
+    alignItems: 'flex-start',
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
-    backgroundColor: '#F0F5F2',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#EEF2EC',
   },
   headerInfo: {
     flex: 1,
+    gap: 3,
   },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   businessName: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: Colors.textDark,
+    flexShrink: 1,
+  },
+  metaText: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+  },
+  needRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    gap: 8,
+    marginTop: 5,
+  },
+  needText: {
+    fontSize: 12.5,
+    color: Colors.textSecondary,
     flex: 1,
   },
-  businessType: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    marginTop: 1,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 6,
-  },
-  locationPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  locationText: {
-    fontSize: 11,
-    color: Colors.textMuted,
-    fontWeight: '500',
-  },
-  distanceBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: '#EAF6F0',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  distanceText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.secondary,
-  },
-  ratingBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  ratingText: {
-    fontSize: 11,
-    fontWeight: '700',
+  needBold: {
+    fontWeight: '600',
     color: Colors.textDark,
   },
-  demandBox: {
-    backgroundColor: '#FAF5EE',
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#F3E4CD',
-    marginBottom: 12,
-  },
-  demandHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  demandLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: Colors.orangeDark,
-    letterSpacing: 0.5,
-  },
-  priceCapText: {
-    fontSize: 11,
+  priceCap: {
+    fontSize: 12.5,
     fontWeight: '700',
     color: Colors.primary,
-  },
-  demandContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  cropTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.white,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  cropTagText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textDark,
-  },
-  qtyNeededText: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-  },
-  qtyBold: {
-    fontWeight: '700',
-    color: Colors.textDark,
   },
   actionRow: {
     flexDirection: 'row',
-    gap: 10,
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+    backgroundColor: '#FCFDFB',
   },
-  callBtn: {
+  actionBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    backgroundColor: Colors.secondary,
+    gap: 5,
     paddingVertical: 9,
-    borderRadius: 10,
+  },
+  actionDivider: {
+    width: StyleSheet.hairlineWidth,
+    height: 18,
+    backgroundColor: Colors.border,
   },
   callBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.white,
-  },
-  profileBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    backgroundColor: '#F0F5F2',
-    paddingVertical: 9,
-    borderRadius: 10,
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: Colors.primary,
   },
   profileBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
 });

@@ -109,44 +109,48 @@ export default function NearbyBuyersMatchingScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <StatusBar barStyle="dark-content" />
 
       {/* Screen Header */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={() => router.back()}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="arrow-back" size={22} color={Colors.textDark} />
           </TouchableOpacity>
           <View style={styles.headerTextCol}>
-            <Text style={styles.headerTitle}>Nearby Buyer Matcher</Text>
+            <Text style={styles.headerTitle}>Match buyers</Text>
             <Text style={styles.headerSubtitle}>
-              Rule-based proximity & demand matching for your harvest
+              Sorted by distance, crop & budget
             </Text>
           </View>
           <TouchableOpacity
             style={styles.mapViewBtn}
             onPress={() => router.push('/map' as any)}
-            activeOpacity={0.85}
+            activeOpacity={0.8}
           >
-            <Ionicons name="map" size={16} color="#FFFFFF" />
+            <Ionicons name="map-outline" size={15} color={Colors.white} />
             <Text style={styles.mapViewBtnText}>Map</Text>
           </TouchableOpacity>
         </View>
 
         {/* Search Input */}
         <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={18} color={Colors.textMuted} />
+          <Ionicons name="search-outline" size={16} color={Colors.textMuted} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search by buyer name, crop demand, or district..."
+            placeholder="Search buyer, crop, or district"
             placeholderTextColor={Colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={Colors.textMuted} />
+              <Ionicons name="close-circle" size={16} color={Colors.textMuted} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -154,14 +158,14 @@ export default function NearbyBuyersMatchingScreen() {
 
       {/* Crop Selector Horizontal Strip */}
       <View style={styles.cropSelectorBar}>
-        <Text style={styles.selectorLabel}>MATCH AGAINST CROP:</Text>
+        <Text style={styles.selectorLabel}>Match for crop</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cropChips}>
           <TouchableOpacity
             style={[styles.cropChip, selectedCropId === 'all' && styles.cropChipActive]}
             onPress={() => setSelectedCropId('all')}
           >
             <Text style={[styles.cropChipText, selectedCropId === 'all' && styles.cropChipTextActive]}>
-              All My Crops ({crops.length})
+              All crops ({crops.length})
             </Text>
           </TouchableOpacity>
 
@@ -195,7 +199,7 @@ export default function NearbyBuyersMatchingScreen() {
                 onPress={() => setMaxDistanceKm(dist)}
               >
                 <Text style={[styles.filterChipText, isSel && styles.filterChipTextActive]}>
-                  Within {dist} km
+                  ≤ {dist} km
                 </Text>
               </TouchableOpacity>
             );
@@ -212,7 +216,7 @@ export default function NearbyBuyersMatchingScreen() {
               color={onlyVerified ? '#FFFFFF' : Colors.textSecondary}
             />
             <Text style={[styles.filterChipText, onlyVerified && styles.filterChipTextActive]}>
-              Verified Only
+              Verified
             </Text>
           </TouchableOpacity>
         </ScrollView>
@@ -220,9 +224,8 @@ export default function NearbyBuyersMatchingScreen() {
 
       {/* Rule-Based Transparency Banner */}
       <View style={styles.transparencyNotice}>
-        <Ionicons name="information-circle-outline" size={16} color={Colors.primary} />
         <Text style={styles.transparencyText}>
-          <Text style={{ fontWeight: '700' }}>Smart Rule-Based Matching:</Text> Relevance scores are computed from geographic distance, crop requirements, volume, and pricing compatibility.
+          Rule-based matching using distance, required crop, volume, and price cap.
         </Text>
       </View>
 
@@ -317,7 +320,7 @@ export default function NearbyBuyersMatchingScreen() {
                   onPress={() => handleCall(buyer.phone)}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="call" size={14} color="#FFFFFF" />
+                  <Ionicons name="call-outline" size={14} color={Colors.primary} />
                   <Text style={styles.callActionText}>Call</Text>
                 </TouchableOpacity>
 
@@ -326,8 +329,8 @@ export default function NearbyBuyersMatchingScreen() {
                   onPress={() => router.push(`/farmer/buyer/${buyer.id}` as any)}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.viewProfileBtnText}>View Buyer Profile</Text>
-                  <Ionicons name="chevron-forward" size={14} color="#FFFFFF" />
+                  <Text style={styles.viewProfileBtnText}>View profile</Text>
+                  <Ionicons name="chevron-forward" size={13} color="#FFFFFF" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -338,7 +341,7 @@ export default function NearbyBuyersMatchingScreen() {
             <Ionicons name="business-outline" size={48} color={Colors.textMuted} />
             <Text style={styles.emptyTitle}>No Matching Buyers Nearby</Text>
             <Text style={styles.emptySubtitle}>
-              Try increasing your maximum distance radius or selecting "All My Crops".
+              Try increasing your maximum distance radius or selecting &ldquo;All crops&rdquo;.
             </Text>
           </View>
         }
@@ -350,91 +353,93 @@ export default function NearbyBuyersMatchingScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.background,
   },
   header: {
-    backgroundColor: Colors.primary,
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.md,
-    gap: Spacing.sm,
+    backgroundColor: Colors.white,
+    paddingHorizontal: 18,
+    paddingTop: 10,
+    paddingBottom: 12,
+    gap: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
   },
   headerTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: 10,
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    width: 34,
+    height: 34,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   headerTextCol: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: FontSize.lg,
+    fontSize: 18,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.textDark,
+    letterSpacing: -0.2,
   },
   headerSubtitle: {
-    fontSize: FontSize.xs,
-    color: 'rgba(255,255,255,0.8)',
-    marginTop: 2,
+    fontSize: 12,
+    color: Colors.textSecondary,
+    marginTop: 1,
   },
   mapViewBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.secondary,
-    paddingHorizontal: Spacing.sm + 2,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 11,
     paddingVertical: 7,
-    borderRadius: BorderRadius.md,
+    borderRadius: 8,
     gap: 4,
   },
   mapViewBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 11,
+    fontWeight: '600',
+    fontSize: 12.5,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: Spacing.md,
-    height: 42,
-    gap: Spacing.xs,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 40,
+    gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: FontSize.sm,
-    color: Colors.text,
+    fontSize: 13.5,
+    color: Colors.textDark,
   },
   cropSelectorBar: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xs + 2,
-    borderBottomWidth: 1,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
-    gap: 4,
+    gap: 6,
   },
   selectorLabel: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 11.5,
+    fontWeight: '600',
     color: Colors.textMuted,
-    letterSpacing: 0.5,
   },
   cropChips: {
-    gap: Spacing.xs,
+    gap: 8,
     paddingVertical: 2,
   },
   cropChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 5,
-    borderRadius: BorderRadius.full,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
     backgroundColor: Colors.background,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -444,77 +449,71 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   cropChipText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
     color: Colors.textSecondary,
   },
   cropChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '600',
   },
   filterBar: {
     backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
-    paddingVertical: Spacing.xs + 2,
+    paddingVertical: 8,
   },
   filterScroll: {
-    paddingHorizontal: Spacing.lg,
-    gap: Spacing.xs,
+    paddingHorizontal: 18,
+    gap: 8,
   },
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.sm + 2,
+    paddingHorizontal: 11,
     paddingVertical: 5,
-    borderRadius: BorderRadius.full,
+    borderRadius: 20,
     backgroundColor: Colors.background,
     borderWidth: 1,
     borderColor: Colors.border,
     gap: 4,
   },
   filterChipActive: {
-    backgroundColor: Colors.secondary,
-    borderColor: Colors.secondary,
+    backgroundColor: Colors.textDark,
+    borderColor: Colors.textDark,
   },
   filterChipText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
     color: Colors.textSecondary,
   },
   filterChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '600',
   },
   transparencyNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#EAF6F0',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xs + 2,
-    gap: Spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: '#C2E5D4',
+    paddingHorizontal: 18,
+    paddingVertical: 7,
+    backgroundColor: Colors.background,
   },
   transparencyText: {
-    flex: 1,
-    fontSize: 11,
-    color: Colors.primary,
-    lineHeight: 15,
+    fontSize: 11.5,
+    color: Colors.textMuted,
   },
   listContent: {
     backgroundColor: Colors.background,
-    padding: Spacing.lg,
-    gap: Spacing.md,
-    paddingBottom: Spacing.xxl * 1.5,
+    paddingHorizontal: 18,
+    paddingTop: 6,
+    gap: 10,
+    paddingBottom: 36,
   },
   buyerCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.md,
+    borderRadius: 12,
+    padding: 14,
     borderWidth: 1,
     borderColor: Colors.border,
-    gap: Spacing.sm,
+    gap: 10,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -629,40 +628,42 @@ const styles = StyleSheet.create({
   cardActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs,
-    borderTopWidth: 1,
+    gap: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
-    paddingTop: Spacing.xs + 2,
+    paddingTop: 10,
   },
   directionsActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.sm + 2,
+    paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: BorderRadius.md,
-    backgroundColor: Colors.background,
+    borderRadius: 8,
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#D5DDD3',
     gap: 4,
   },
   directionsActionText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    color: Colors.text,
+    color: Colors.textDark,
   },
   callActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: BorderRadius.md,
-    backgroundColor: Colors.primary,
+    borderRadius: 8,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#D5DDD3',
     gap: 4,
   },
   callActionText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.primary,
   },
   viewProfileBtn: {
     flex: 1,
@@ -670,13 +671,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 7,
-    borderRadius: BorderRadius.md,
-    backgroundColor: Colors.secondary,
+    borderRadius: 8,
+    backgroundColor: Colors.primary,
     gap: 4,
   },
   viewProfileBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   emptyContainer: {

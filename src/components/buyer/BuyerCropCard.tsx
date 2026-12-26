@@ -11,6 +11,7 @@ import { useRouter } from 'expo-router';
 import { CropListing } from '../../types/farmer';
 import { Colors, Shadows } from '../../constants/theme';
 import { useBuyer } from '../../context/BuyerContext';
+import { getCropImage } from '../../constants/crops';
 
 interface BuyerCropCardProps {
   crop: CropListing;
@@ -39,7 +40,7 @@ export const BuyerCropCard: React.FC<BuyerCropCardProps> = ({
       activeOpacity={0.9}
     >
       <View style={styles.imageContainer}>
-        <Image source={{ uri: crop.imageUrl }} style={styles.image} />
+        <Image source={{ uri: getCropImage(crop.cropName, crop.imageUrl) }} style={styles.image} />
 
         {/* Category Badge */}
         <View style={styles.categoryPill}>
@@ -49,8 +50,7 @@ export const BuyerCropCard: React.FC<BuyerCropCardProps> = ({
         {/* Rescue Badge if applicable */}
         {crop.isRescue && (
           <View style={styles.rescueBadge}>
-            <Ionicons name="flash" size={11} color={Colors.white} />
-            <Text style={styles.rescueBadgeText}>RESCUE DEAL</Text>
+            <Text style={styles.rescueBadgeText}>Rescue deal</Text>
           </View>
         )}
 
@@ -135,17 +135,17 @@ export const BuyerCropCard: React.FC<BuyerCropCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.white,
-    borderRadius: 16,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   imageContainer: {
     width: '100%',
-    height: 160,
+    height: 158,
     position: 'relative',
-    backgroundColor: '#E2E8DE',
+    backgroundColor: '#EEF2EC',
   },
   image: {
     width: '100%',
@@ -154,44 +154,40 @@ const styles = StyleSheet.create({
   },
   categoryPill: {
     position: 'absolute',
-    top: 12,
-    left: 12,
-    backgroundColor: 'rgba(23, 77, 55, 0.85)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    top: 10,
+    left: 10,
+    backgroundColor: 'rgba(19, 36, 27, 0.72)',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 6,
   },
   categoryPillText: {
     color: Colors.white,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   rescueBadge: {
     position: 'absolute',
-    bottom: 12,
-    left: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.orange,
+    bottom: 10,
+    left: 10,
+    backgroundColor: Colors.orangeDark,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-    gap: 3,
   },
   rescueBadgeText: {
     color: Colors.white,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontWeight: '600',
   },
   bookmarkBtn: {
     position: 'absolute',
     top: 10,
     right: 10,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(19, 36, 27, 0.48)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -202,10 +198,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: 3,
   },
   cropTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '700',
     color: Colors.textDark,
     flex: 1,
@@ -216,18 +212,18 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   priceValue: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '700',
     color: Colors.primary,
   },
   priceUnit: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 11.5,
+    fontWeight: '400',
     color: Colors.textSecondary,
     marginLeft: 1,
   },
   farmerRow: {
-    marginBottom: 4,
+    marginBottom: 3,
   },
   farmerName: {
     fontSize: 12,
@@ -250,10 +246,12 @@ const styles = StyleSheet.create({
   specsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: Colors.background,
-    paddingHorizontal: 10,
+    flexWrap: 'wrap',
+    gap: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
     paddingVertical: 8,
-    borderRadius: 8,
     marginBottom: 12,
   },
   specItem: {
@@ -263,29 +261,26 @@ const styles = StyleSheet.create({
   },
   specText: {
     fontSize: 12,
-    color: Colors.textDark,
+    color: Colors.textSecondary,
   },
   specBold: {
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
   bottomRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    paddingTop: 10,
   },
   totalLabel: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
     fontWeight: '500',
   },
   totalValue: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.secondary,
+    color: Colors.textDark,
   },
   offerButton: {
     flexDirection: 'row',
@@ -299,6 +294,6 @@ const styles = StyleSheet.create({
   offerButtonText: {
     color: Colors.white,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

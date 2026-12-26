@@ -26,7 +26,7 @@ import {
   BuyerVerificationStatus,
   ComplaintStatus,
 } from '../types/admin';
-import { UserLocationPreference } from '../types/location';
+import { UserLocationPreference, AgriMarketCentre } from '../types/location';
 
 const stripUndefined = <T extends Record<string, any>>(obj: T): Record<string, any> => {
   const cleaned: Record<string, any> = {};
@@ -782,6 +782,18 @@ class FirebaseFirestoreService {
   async respondToComplaint(id: string, response: string): Promise<boolean> {
     await this.updateComplaintStatus(id, 'Resolved', response);
     return true;
+  }
+
+  // --- 11. REGISTERED MARKETS & DEDICATED ECONOMIC CENTRES ---
+  async getMarkets(): Promise<AgriMarketCentre[]> {
+    ensureDbConfigured();
+    const snap = await getDocs(collection(db, 'markets'));
+    return snap.docs.map(d => ({ ...(d.data() as AgriMarketCentre), id: d.id }));
+  }
+
+  async upsertMarket(market: AgriMarketCentre): Promise<void> {
+    ensureDbConfigured();
+    await setDoc(doc(db, 'markets', market.id), stripUndefined(market));
   }
 }
 

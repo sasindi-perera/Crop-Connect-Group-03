@@ -4,23 +4,23 @@ export const Colors = {
   // Brand Colors (from specs)
   primary: '#174D37',       // Primary green
   secondary: '#23945D',     // Secondary green
-  background: '#F6F8F3',    // Light background
+  background: '#FAFBF8',    // Calm warm-neutral canvas
   orange: '#E8A044',        // Orange accent
 
   // Additional Brand Palette
   primaryDark: '#0F3424',
   primaryLight: '#2D6B51',
   secondaryLight: '#38A76F',
-  secondarySoft: '#EAF6F0',
-  orangeSoft: '#FDF4E7',
-  orangeDark: '#C98229',
+  secondarySoft: '#EEF6F1',
+  orangeSoft: '#FCF5EB',
+  orangeDark: '#B87420',
 
   // Surfaces & Neutral
   white: '#FFFFFF',
   card: '#FFFFFF',
-  surfaceLight: '#F0F4EC',
-  border: '#E2E8DE',
-  borderFocus: '#23945D',
+  surfaceLight: '#F2F5F0',
+  border: '#E3E8E1',
+  borderFocus: '#174D37',
   
   // Text Colors
   text: '#13241B',
@@ -100,48 +100,48 @@ export const Shadows = StyleSheet.create({
   small: {
     ...Platform.select({
       ios: {
-        shadowColor: '#174D37',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 4,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.04,
+        shadowRadius: 3,
       },
       android: {
-        elevation: 2,
+        elevation: 1,
       },
       web: {
-        boxShadow: '0 2px 8px rgba(23, 77, 55, 0.06)',
+        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
       } as any,
     }),
   },
   card: {
     ...Platform.select({
       ios: {
-        shadowColor: '#174D37',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.09,
-        shadowRadius: 12,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 5,
       },
       android: {
-        elevation: 4,
+        elevation: 1,
       },
       web: {
-        boxShadow: '0 4px 16px rgba(23, 77, 55, 0.08)',
+        boxShadow: '0 1px 4px rgba(0, 0, 0, 0.05)',
       } as any,
     }),
   },
   floating: {
     ...Platform.select({
       ios: {
-        shadowColor: '#174D37',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.15,
-        shadowRadius: 20,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
       },
       android: {
-        elevation: 8,
+        elevation: 5,
       },
       web: {
-        boxShadow: '0 8px 24px rgba(23, 77, 55, 0.12)',
+        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
       } as any,
     }),
   },

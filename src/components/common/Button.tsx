@@ -127,7 +127,7 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: 14,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -141,8 +141,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   textBase: {
-    fontWeight: '700',
+    fontWeight: '600',
     textAlign: 'center',
+    letterSpacing: -0.1,
   },
   textLight: {
     color: Colors.white,
@@ -166,12 +167,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.secondary,
   },
   btnOrange: {
-    backgroundColor: Colors.orange,
+    backgroundColor: Colors.primaryDark,
   },
   btnOutline: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
-    borderColor: Colors.primary,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#C8D3C9',
   },
   btnGhost: {
     backgroundColor: 'transparent',
@@ -182,17 +183,18 @@ const styles = StyleSheet.create({
   sizeSmall: {
     paddingVertical: 8,
     paddingHorizontal: 14,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   sizeMedium: {
-    paddingVertical: 12,
+    paddingVertical: 11,
     paddingHorizontal: 18,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   sizeLarge: {
-    paddingVertical: 15,
+    minHeight: 50,
+    paddingVertical: 13,
     paddingHorizontal: 22,
-    borderRadius: 14,
+    borderRadius: 12,
   },
   fontSmall: {
     fontSize: 13,

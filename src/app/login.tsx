@@ -129,41 +129,42 @@ export default function LoginScreen() {
             <TouchableOpacity
               style={styles.backButton}
               onPress={() => router.back()}
-              activeOpacity={0.7}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              activeOpacity={0.6}
             >
-              <Ionicons name="arrow-back" size={22} color={Colors.primary} />
+              <Ionicons name="arrow-back" size={22} color={Colors.textDark} />
             </TouchableOpacity>
           </View>
 
           {/* Logo Header */}
           <View style={styles.logoHeader}>
             <Logo size="medium" showTagline={false} />
-            <Text style={styles.welcomeTitle}>Welcome Back</Text>
+            <Text style={styles.welcomeTitle}>Sign in</Text>
             <Text style={styles.welcomeSubtitle}>
-              Log in to your agricultural account to access markets and rescue alerts.
+              Access your listings, buyer offers, and market prices.
             </Text>
           </View>
 
           {/* Quick Demo Switcher */}
           <View style={styles.demoCard}>
-            <Text style={styles.demoLabel}>Demo Accounts for Testing:</Text>
+            <Text style={styles.demoLabel}>Quick fill (demo accounts)</Text>
             <View style={styles.demoPillsRow}>
               <TouchableOpacity
-                style={styles.demoPillFarmer}
+                style={styles.demoPill}
                 onPress={() => fillCredentials('farmer')}
                 activeOpacity={0.7}
               >
-                <Ionicons name="leaf" size={14} color={Colors.farmer} />
-                <Text style={styles.demoPillFarmerText}>Fill Farmer Demo</Text>
+                <Ionicons name="leaf-outline" size={14} color={Colors.primary} />
+                <Text style={styles.demoPillText}>Farmer account</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.demoPillBuyer}
+                style={styles.demoPill}
                 onPress={() => fillCredentials('buyer')}
                 activeOpacity={0.7}
               >
-                <Ionicons name="cart" size={14} color={Colors.orangeDark} />
-                <Text style={styles.demoPillBuyerText}>Fill Buyer Demo</Text>
+                <Ionicons name="storefront-outline" size={14} color={Colors.primary} />
+                <Text style={styles.demoPillText}>Buyer account</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -232,12 +233,12 @@ export default function LoginScreen() {
 
             {/* Register Link */}
             <View style={styles.registerRow}>
-              <Text style={styles.registerPrompt}>Don't have an account? </Text>
+              <Text style={styles.registerPrompt}>Don&apos;t have an account? </Text>
               <TouchableOpacity
                 onPress={() => router.push('/register/role-select')}
                 activeOpacity={0.7}
               >
-                <Text style={styles.registerLink}>Register Here</Text>
+                <Text style={styles.registerLink}>Create account</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -249,8 +250,8 @@ export default function LoginScreen() {
               onPress={() => router.push('/admin/login')}
               activeOpacity={0.7}
             >
-              <Ionicons name="shield-checkmark" size={15} color={Colors.textMuted} />
-              <Text style={styles.adminFooterText}>Official Administration Portal</Text>
+              <Ionicons name="shield-outline" size={14} color={Colors.textMuted} />
+              <Text style={styles.adminFooterText}>Admin sign in</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -266,12 +267,12 @@ export default function LoginScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <View style={styles.modalIconBox}>
-              <Ionicons name="key-outline" size={32} color={Colors.primary} />
+              <Ionicons name="key-outline" size={26} color={Colors.primary} />
             </View>
 
-            <Text style={styles.modalTitle}>Reset Your Password</Text>
+            <Text style={styles.modalTitle}>Reset password</Text>
             <Text style={styles.modalDesc}>
-              Enter your registered email address and we'll send you recovery instructions.
+              Enter your registered email address and we&apos;ll send recovery instructions.
             </Text>
 
             {forgotMessage ? (
@@ -335,96 +336,72 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   topBar: {
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: Colors.white,
-    alignItems: 'center',
+    width: 36,
+    height: 36,
+    alignItems: 'flex-start',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   logoHeader: {
-    alignItems: 'center',
-    marginVertical: 14,
+    alignItems: 'flex-start',
+    marginTop: 6,
+    marginBottom: 18,
   },
   welcomeTitle: {
-    fontSize: 24,
-    fontWeight: '800',
+    fontSize: 26,
+    fontWeight: '700',
     color: Colors.textDark,
-    marginTop: 16,
-    marginBottom: 6,
+    marginTop: 14,
+    marginBottom: 4,
+    letterSpacing: -0.3,
   },
   welcomeSubtitle: {
-    fontSize: 13,
+    fontSize: 13.5,
     color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 18,
-    maxWidth: 320,
+    lineHeight: 19,
   },
   demoCard: {
     backgroundColor: Colors.white,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
-    marginBottom: 20,
+    marginBottom: 16,
   },
   demoLabel: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: Colors.textSecondary,
     marginBottom: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   demoPillsRow: {
     flexDirection: 'row',
     gap: 8,
   },
-  demoPillFarmer: {
+  demoPill: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.farmerBg,
+    backgroundColor: Colors.background,
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 8,
     gap: 6,
     borderWidth: 1,
-    borderColor: '#C3E5D4',
+    borderColor: Colors.border,
   },
-  demoPillFarmerText: {
-    fontSize: 12,
+  demoPillText: {
+    fontSize: 12.5,
     fontWeight: '600',
-    color: Colors.farmer,
-  },
-  demoPillBuyer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.buyerBg,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    gap: 6,
-    borderWidth: 1,
-    borderColor: '#F7DDBE',
-  },
-  demoPillBuyerText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.orangeDark,
+    color: Colors.textDark,
   },
   formContainer: {
     backgroundColor: Colors.white,
-    padding: 20,
-    borderRadius: 20,
+    padding: 18,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
   },

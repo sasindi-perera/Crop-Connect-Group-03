@@ -97,7 +97,7 @@ export const RequirementCard: React.FC<RequirementCardProps> = ({ requirement })
 
         {requirement.additionalNotes ? (
           <Text style={styles.notesText} numberOfLines={2}>
-            "{requirement.additionalNotes}"
+            {requirement.additionalNotes}
           </Text>
         ) : null}
       </View>
@@ -107,13 +107,13 @@ export const RequirementCard: React.FC<RequirementCardProps> = ({ requirement })
         <TouchableOpacity
           style={styles.editBtn}
           onPress={() => router.push(`/buyer/requirement-edit/${requirement.id}` as any)}
-          activeOpacity={0.7}
+          activeOpacity={0.75}
         >
-          <Ionicons name="pencil" size={14} color={Colors.primary} />
-          <Text style={styles.editBtnText}>Edit Requirement</Text>
+          <Ionicons name="pencil-outline" size={14} color={Colors.textDark} />
+          <Text style={styles.editBtnText}>Edit requirement</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete} activeOpacity={0.75}>
           <Ionicons name="trash-outline" size={15} color={Colors.error} />
         </TouchableOpacity>
       </View>
@@ -124,11 +124,11 @@ export const RequirementCard: React.FC<RequirementCardProps> = ({ requirement })
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.white,
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 12,
+    padding: 15,
     borderWidth: 1,
     borderColor: Colors.border,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   headerRow: {
     flexDirection: 'row',
@@ -142,11 +142,11 @@ const styles = StyleSheet.create({
   },
   cropTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
   },
   createdDate: {
-    fontSize: 11,
+    fontSize: 11.5,
     color: Colors.textMuted,
     marginTop: 2,
   },
@@ -157,17 +157,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusText: {
-    fontSize: 10,
-    fontWeight: '800',
-    textTransform: 'uppercase',
+    fontSize: 11,
+    fontWeight: '600',
   },
   metricsRow: {
     flexDirection: 'row',
-    backgroundColor: '#F8FAF6',
-    borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#EEF3EA',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+    paddingVertical: 10,
     marginBottom: 10,
   },
   metricItem: {
@@ -175,28 +173,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   metricLabel: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: 2,
   },
   metricVal: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 14.5,
+    fontWeight: '700',
     color: Colors.textDark,
   },
   metricPrice: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 14.5,
+    fontWeight: '700',
     color: Colors.primary,
   },
   metricUnit: {
     fontSize: 11,
     color: Colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: '400',
   },
   metricDivider: {
-    width: 1,
+    width: StyleSheet.hairlineWidth,
     height: 24,
     backgroundColor: Colors.border,
   },
@@ -215,23 +213,19 @@ const styles = StyleSheet.create({
   },
   metaValue: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.textDark,
   },
   notesText: {
     fontSize: 12,
     color: Colors.textSecondary,
-    fontStyle: 'italic',
     marginTop: 4,
     lineHeight: 16,
   },
   actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#F0F4EC',
+    gap: 8,
   },
   editBtn: {
     flex: 1,
@@ -239,20 +233,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#F0F5F2',
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#D5DDD3',
     paddingVertical: 8,
     borderRadius: 8,
   },
   editBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: Colors.textDark,
   },
   deleteBtn: {
     width: 34,
     height: 34,
     borderRadius: 8,
-    backgroundColor: Colors.errorBg,
+    borderWidth: 1,
+    borderColor: '#F3C7C3',
+    backgroundColor: '#FFF7F6',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -77,15 +77,15 @@ export default function AdminProfileScreen() {
 
       {/* Screen Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Privileged Governance Console</Text>
+        <Text style={styles.headerTitle}>Admin account</Text>
         <Text style={styles.headerSubtitle}>
-          National Agricultural Oversight & Market Integrity Authority
+          Platform oversight & settings
         </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Profile Identity Card */}
-        <View style={[styles.heroCard, Shadows.card]}>
+        <View style={[styles.heroCard, Shadows.small]}>
           <View style={styles.avatarWrap}>
             <Image
               source={{
@@ -96,12 +96,8 @@ export default function AdminProfileScreen() {
               style={styles.avatar}
             />
             <View style={styles.shieldBadge}>
-              <Ionicons name="shield-checkmark" size={16} color="#FFFFFF" />
+              <Ionicons name="shield-checkmark" size={14} color="#FFFFFF" />
             </View>
-          </View>
-
-          <View style={styles.govAuthorityTag}>
-            <Text style={styles.govAuthorityText}>GOV.LK REGULATORY CLEARANCE</Text>
           </View>
 
           <Text style={styles.adminName}>{adminName}</Text>
@@ -109,36 +105,23 @@ export default function AdminProfileScreen() {
           <Text style={styles.adminDept}>{adminDept}</Text>
 
           <View style={styles.securityPill}>
-            <Ionicons name="lock-closed" size={12} color="#D97706" />
-            <Text style={styles.securityPillText}>Access Tier: Super-Admin Full Platform Governance</Text>
-          </View>
-        </View>
-
-        {/* Restricted Security Notice */}
-        <View style={styles.noticeBox}>
-          <Ionicons name="warning" size={20} color="#D97706" />
-          <View style={styles.noticeTextCol}>
-            <Text style={styles.noticeTitle}>Restricted Government Access</Text>
-            <Text style={styles.noticeDesc}>
-              Admin registration is permanently excluded from public onboarding. All administrative actions are timestamped and logged for ministry audits.
-            </Text>
+            <Ionicons name="lock-closed-outline" size={12} color="#64748B" />
+            <Text style={styles.securityPillText}>Administrator access</Text>
           </View>
         </View>
 
         {/* Administration Hub Shortcuts */}
-        <View style={[styles.sectionCard, Shadows.card]}>
-          <Text style={styles.sectionTitle}>Administrative Functions</Text>
+        <View style={[styles.sectionCard, Shadows.small]}>
+          <Text style={styles.sectionTitle}>Admin tools</Text>
 
           <TouchableOpacity
             style={styles.menuItem}
             onPress={() => router.push('/admin/verifications' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="shield-checkmark" size={18} color="#D97706" />
-            </View>
-            <Text style={styles.menuLabel}>Commercial Buyer Verification Queue</Text>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            <Ionicons name="shield-checkmark-outline" size={18} color="#0F172A" style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Buyer verifications</Text>
+            <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -146,11 +129,9 @@ export default function AdminProfileScreen() {
             onPress={() => router.push('/admin/prices' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#EAF6F0' }]}>
-              <Ionicons name="trending-up" size={18} color={Colors.secondary} />
-            </View>
-            <Text style={styles.menuLabel}>Crop Price Benchmarks Management</Text>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            <Ionicons name="trending-up-outline" size={18} color="#0F172A" style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Crop price benchmarks</Text>
+            <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -158,11 +139,9 @@ export default function AdminProfileScreen() {
             onPress={() => router.push('/admin/complaints' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#FEE2E2' }]}>
-              <Ionicons name="chatbubbles" size={18} color="#DC2626" />
-            </View>
-            <Text style={styles.menuLabel}>Dispute & Complaint Tribunal</Text>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            <Ionicons name="chatbubbles-outline" size={18} color="#0F172A" style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Complaints</Text>
+            <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -170,51 +149,45 @@ export default function AdminProfileScreen() {
             onPress={() => router.push('/admin/announcements' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#F3E8FF' }]}>
-              <Ionicons name="megaphone" size={18} color="#7C3AED" />
-            </View>
-            <Text style={styles.menuLabel}>Broadcast Platform Announcements</Text>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            <Ionicons name="megaphone-outline" size={18} color="#0F172A" style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Announcements</Text>
+            <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.menuItem}
+            style={[styles.menuItem, { borderBottomWidth: 0 }]}
             onPress={() => router.push('/admin/offers' as any)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#E0F2FE' }]}>
-              <Ionicons name="eye" size={18} color="#0284C7" />
-            </View>
-            <Text style={styles.menuLabel}>Bilateral Offers Audit Monitor</Text>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            <Ionicons name="eye-outline" size={18} color="#0F172A" style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Offers audit</Text>
+            <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
           </TouchableOpacity>
         </View>
 
         {/* Security Credentials & Password */}
-        <View style={[styles.sectionCard, Shadows.card]}>
-          <Text style={styles.sectionTitle}>Account & Authentication Security</Text>
+        <View style={[styles.sectionCard, Shadows.small]}>
+          <Text style={styles.sectionTitle}>Security</Text>
 
           <TouchableOpacity
-            style={styles.menuItem}
+            style={[styles.menuItem, { borderBottomWidth: 0 }]}
             onPress={() => setPasswordModalVisible(true)}
             activeOpacity={0.7}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#F1F5F9' }]}>
-              <Ionicons name="key" size={18} color="#0F172A" />
-            </View>
-            <Text style={styles.menuLabel}>Change Administrative Passphrase & PIN</Text>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            <Ionicons name="key-outline" size={18} color="#0F172A" style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>Update password & PIN</Text>
+            <Ionicons name="chevron-forward" size={17} color={Colors.textMuted} />
           </TouchableOpacity>
         </View>
 
         {/* Logout */}
-        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
-          <Ionicons name="log-out-outline" size={20} color="#DC2626" />
-          <Text style={styles.logoutText}>Terminate Administrative Session</Text>
+        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.75}>
+          <Ionicons name="log-out-outline" size={18} color={Colors.error} />
+          <Text style={styles.logoutText}>Sign out</Text>
         </TouchableOpacity>
 
         <Text style={styles.versionText}>
-          CROPCONNECT v1.0.0 • Gov.lk Agri Governance Engine
+          CropConnect · Admin Console
         </Text>
       </ScrollView>
 
@@ -378,94 +351,65 @@ const styles = StyleSheet.create({
   securityPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFBEB',
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-    borderRadius: BorderRadius.full,
-    gap: 6,
-    marginTop: Spacing.md,
+    backgroundColor: '#F8FAFC',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+    gap: 5,
+    marginTop: 10,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: '#E2E8F0',
   },
   securityPillText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#B45309',
-  },
-  noticeBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    borderRadius: BorderRadius.md,
-    padding: Spacing.md,
-    gap: Spacing.sm,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
-  },
-  noticeTextCol: {
-    flex: 1,
-  },
-  noticeTitle: {
-    fontSize: FontSize.xs,
-    fontWeight: '700',
-    color: '#92400E',
-  },
-  noticeDesc: {
-    fontSize: 10,
-    color: '#B45309',
-    marginTop: 2,
-    lineHeight: 14,
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#475569',
   },
   sectionCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
+    borderRadius: 12,
+    padding: 16,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   sectionTitle: {
-    fontSize: FontSize.md,
+    fontSize: 14,
     fontWeight: '700',
-    color: Colors.text,
-    marginBottom: Spacing.sm,
+    color: Colors.textDark,
+    marginBottom: 8,
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Spacing.sm + 2,
-    borderBottomWidth: 1,
+    paddingVertical: 11,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
   },
-  menuIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: BorderRadius.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Spacing.md,
+  menuIcon: {
+    marginRight: 12,
   },
   menuLabel: {
     flex: 1,
-    fontSize: FontSize.xs,
-    fontWeight: '600',
-    color: Colors.text,
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.textDark,
   },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: BorderRadius.md,
-    paddingVertical: Spacing.md,
-    gap: Spacing.xs,
-    marginTop: Spacing.xs,
+    borderColor: '#F3C7C3',
+    borderRadius: 12,
+    paddingVertical: 13,
+    gap: 8,
+    marginTop: 4,
   },
   logoutText: {
-    color: '#DC2626',
-    fontWeight: '700',
-    fontSize: FontSize.sm,
+    color: Colors.error,
+    fontWeight: '600',
+    fontSize: 14,
   },
   versionText: {
     textAlign: 'center',

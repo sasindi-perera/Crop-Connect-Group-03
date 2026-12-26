@@ -226,12 +226,12 @@ export default function ProfileSetupScreen() {
               iconName="information-circle-outline"
               multiline
               numberOfLines={3}
-              helperText="Helps the AI Fair-Price Matcher recommend best trade matches."
+              helperText="Helps match your account with relevant buyers and farmers."
             />
 
             <Button
-              title="Save & Launch Dashboard"
-              variant={role === 'buyer' ? 'orange' : 'primary'}
+              title="Save and continue"
+              variant="primary"
               size="large"
               isLoading={isLoading}
               onPress={handleSaveProfile}
@@ -312,8 +312,8 @@ const styles = StyleSheet.create({
   },
   formCard: {
     backgroundColor: Colors.white,
-    padding: 20,
-    borderRadius: 20,
+    padding: 18,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
     marginTop: 8,

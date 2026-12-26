@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: 6,
     borderWidth: 1,
     alignSelf: 'flex-start',
     gap: 4,
@@ -62,17 +62,15 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   badgeMedium: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
   },
   text: {
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontWeight: '600',
   },
   textSmall: {
-    fontSize: 10,
+    fontSize: 11,
   },
   textMedium: {
     fontSize: 12,

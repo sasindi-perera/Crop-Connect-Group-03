@@ -79,9 +79,9 @@ export default function MyOffersScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>My Commercial Offers</Text>
+          <Text style={styles.title}>My offers</Text>
           <Text style={styles.subtitle}>
-            Track and manage your wholesale bids submitted to Sri Lankan growers
+            Track bids you submitted to growers
           </Text>
         </View>
       </View>
@@ -138,7 +138,7 @@ export default function MyOffersScreen() {
                   >
                     <Ionicons name={statusStyle.icon as any} size={11} color={statusStyle.text} />
                     <Text style={[styles.statusPillText, { color: statusStyle.text }]}>
-                      {offer.status.toUpperCase()}
+                      {offer.status}
                     </Text>
                   </View>
                 </View>
@@ -184,7 +184,7 @@ export default function MyOffersScreen() {
                 {/* Notes if provided */}
                 {offer.notes ? (
                   <View style={styles.notesBox}>
-                    <Text style={styles.notesText}>"{offer.notes}"</Text>
+                    <Text style={styles.notesText}>{offer.notes}</Text>
                   </View>
                 ) : null}
 
@@ -259,27 +259,28 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   header: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingVertical: 14,
     backgroundColor: Colors.white,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
   },
   title: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
+    letterSpacing: -0.2,
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 12.5,
     color: Colors.textSecondary,
     marginTop: 2,
   },
   filterBar: {
     backgroundColor: Colors.white,
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingVertical: 10,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.border,
   },
   filterScroll: {
@@ -294,8 +295,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   filterChipActive: {
-    backgroundColor: Colors.orangeDark,
-    borderColor: Colors.orangeDark,
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   filterChipText: {
     fontSize: 12,
@@ -306,16 +307,16 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   scrollList: {
-    padding: 20,
+    padding: 18,
     paddingBottom: 36,
   },
   card: {
     backgroundColor: Colors.white,
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 12,
+    padding: 15,
     borderWidth: 1,
     borderColor: Colors.border,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   topRow: {
     flexDirection: 'row',
@@ -329,11 +330,11 @@ const styles = StyleSheet.create({
   },
   cropName: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
   },
   offerDate: {
-    fontSize: 11,
+    fontSize: 11.5,
     color: Colors.textMuted,
     marginTop: 2,
   },
@@ -342,23 +343,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
   },
   statusPillText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontWeight: '600',
   },
   metricsBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAF6',
-    borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#EEF3EA',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+    paddingVertical: 10,
     marginBottom: 10,
   },
   metricItem: {

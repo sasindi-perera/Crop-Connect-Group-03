@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -11,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Shadows } from '../../constants/theme';
+import { getCropImage } from '../../constants/crops';
 import { Header } from '../../components/common/Header';
 import { Button } from '../../components/common/Button';
 import { usePrediction } from '../../context/PredictionContext';
@@ -50,12 +52,12 @@ export default function PredictionHistoryScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
-        title="Prediction History"
-        subtitle="Locally saved AI Fair-Price calculation runs"
+        title="Estimate history"
+        subtitle="Your saved price calculations"
         rightElement={
           predictionHistory.length > 0 ? (
             <TouchableOpacity onPress={handleClearAll} style={styles.clearBtn}>
-              <Text style={styles.clearBtnText}>Clear All</Text>
+              <Text style={styles.clearBtnText}>Clear all</Text>
             </TouchableOpacity>
           ) : undefined
         }
@@ -63,14 +65,14 @@ export default function PredictionHistoryScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {predictionHistory.length === 0 ? (
-          <View style={[styles.emptyCard, Shadows.card]}>
-            <Ionicons name="time-outline" size={38} color={Colors.textMuted} />
-            <Text style={styles.emptyTitle}>No Previous Predictions Found</Text>
+          <View style={[styles.emptyCard, Shadows.small]}>
+            <Ionicons name="time-outline" size={32} color={Colors.textMuted} />
+            <Text style={styles.emptyTitle}>No saved estimates yet</Text>
             <Text style={styles.emptyDesc}>
-              Every time you calculate a fair-price prediction in the Dashboard, it is automatically stored here.
+              Estimates you run on the Prices tab are automatically saved here.
             </Text>
             <Button
-              title="Go to Price Predictor"
+              title="Open price estimator"
               variant="primary"
               size="medium"
               onPress={() => router.push('/(farmer)/prices' as any)}
@@ -81,23 +83,27 @@ export default function PredictionHistoryScreen() {
           predictionHistory.map(item => {
             const isExpanded = selectedRecord?.id === item.id;
             return (
-              <View key={item.id} style={[styles.historyCard, Shadows.card]}>
+              <View key={item.id} style={[styles.historyCard, Shadows.small]}>
                 <TouchableOpacity
                   onPress={() => setSelectedRecord(isExpanded ? null : item)}
                   activeOpacity={0.8}
                 >
                   <View style={styles.cardTopRow}>
+                    <Image
+                      source={{ uri: getCropImage(item.cropName) }}
+                      style={styles.cropThumb}
+                    />
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.cropTitle}>
-                        {item.cropName} ({item.quality} Grade)
+                      <Text style={styles.cropTitle} numberOfLines={1}>
+                        {item.cropName}
                       </Text>
                       <Text style={styles.districtText}>
-                        {item.district} • {item.quantityKg.toLocaleString()} kg
+                        {item.district} · {item.quality} · {item.quantityKg.toLocaleString()} kg
                       </Text>
                     </View>
 
                     <View style={styles.priceBox}>
-                      <Text style={styles.priceText}>LKR {item.estimatedPricePerKg} /kg</Text>
+                      <Text style={styles.priceText}>LKR {item.estimatedPricePerKg}/kg</Text>
                       <Text style={styles.totalValText}>
                         LKR {item.estimatedTotalValue.toLocaleString()}
                       </Text>
@@ -106,17 +112,17 @@ export default function PredictionHistoryScreen() {
 
                   <View style={styles.cardBottomRow}>
                     <Text style={styles.dateText}>
-                      Calculated on {new Date(item.predictionDate).toLocaleDateString()}
+                      {new Date(item.predictionDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </Text>
 
                     <View style={styles.actionRow}>
                       <Text style={styles.toggleText}>
-                        {isExpanded ? 'Hide Details' : 'View Factors'}
+                        {isExpanded ? 'Hide details' : 'View factors'}
                       </Text>
                       <Ionicons
                         name={isExpanded ? 'chevron-up' : 'chevron-down'}
                         size={14}
-                        color={Colors.secondary}
+                        color={Colors.primary}
                       />
                     </View>
                   </View>
@@ -209,45 +215,55 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
     padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 20,
+    marginTop: 12,
   },
   emptyTitle: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 15.5,
+    fontWeight: '700',
     color: Colors.textDark,
     marginTop: 10,
   },
   emptyDesc: {
-    fontSize: 12,
+    fontSize: 12.5,
     color: Colors.textSecondary,
     textAlign: 'center',
     marginTop: 4,
-    maxWidth: 280,
+    maxWidth: 260,
     lineHeight: 18,
   },
   historyCard: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
     padding: 14,
-    marginBottom: 12,
+    marginBottom: 10,
   },
   cardTopRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    gap: 10,
     marginBottom: 10,
+  },
+  cropThumb: {
+    width: 42,
+    height: 42,
+    borderRadius: 8,
+    backgroundColor: '#EEF2EC',
   },
   cropTitle: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.textDark,
   },
   districtText: {
-    fontSize: 11,
+    fontSize: 11.5,
     color: Colors.textSecondary,
     marginTop: 2,
   },
@@ -255,13 +271,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   priceText: {
-    fontSize: 16,
-    fontWeight: '900',
+    fontSize: 14.5,
+    fontWeight: '700',
     color: Colors.primary,
   },
   totalValText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 11.5,
+    fontWeight: '500',
     color: Colors.textSecondary,
     marginTop: 1,
   },

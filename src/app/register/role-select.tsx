@@ -31,8 +31,8 @@ export default function RoleSelectionScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Header
-        title="Create Account"
-        subtitle="Choose how you want to participate in CROPCONNECT"
+        title="Create account"
+        subtitle="Choose how you will use CropConnect"
       />
 
       <ScrollView
@@ -44,53 +44,32 @@ export default function RoleSelectionScreen() {
           <Card
             onPress={() => setSelectedRole('farmer')}
             selected={selectedRole === 'farmer'}
-            selectedBorderColor={Colors.secondary}
+            selectedBorderColor={Colors.primary}
             style={styles.roleCard}
           >
             <View style={styles.cardHeader}>
-              <View style={[styles.iconContainer, { backgroundColor: '#EAF6F0' }]}>
-                <Ionicons name="leaf" size={28} color={Colors.farmer} />
+              <View style={styles.titleBlock}>
+                <Ionicons name="leaf-outline" size={20} color={Colors.primary} />
+                <Text style={styles.roleTitle}>Farmer or grower</Text>
               </View>
-              <View style={styles.radioContainer}>
-                <View
-                  style={[
-                    styles.radioOuter,
-                    selectedRole === 'farmer' && { borderColor: Colors.secondary },
-                  ]}
-                >
-                  {selectedRole === 'farmer' && <View style={styles.radioInner} />}
-                </View>
+              <View
+                style={[
+                  styles.radioOuter,
+                  selectedRole === 'farmer' && { borderColor: Colors.primary },
+                ]}
+              >
+                {selectedRole === 'farmer' && <View style={styles.radioInner} />}
               </View>
             </View>
 
-            <View style={styles.cardBody}>
-              <View style={styles.titleRow}>
-                <Text style={styles.roleTitle}>I am a Farmer / Grower</Text>
-                <View style={styles.badgeFarmer}>
-                  <Text style={styles.badgeFarmerText}>PRODUCER</Text>
-                </View>
-              </View>
+            <Text style={styles.roleDescription}>
+              List upcoming or surplus harvests, compare reference market rates, and connect directly with buyers.
+            </Text>
 
-              <Text style={styles.roleDescription}>
-                List upcoming or surplus vegetable, fruit, and paddy harvests. Get AI-recommended
-                fair prices, avoid distress sales to middlemen, and connect directly with bulk buyers.
-              </Text>
-
-              {/* Highlights */}
-              <View style={styles.featureList}>
-                <View style={styles.featureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={Colors.secondary} />
-                  <Text style={styles.featureItemText}>Surplus distress rescue alerts</Text>
-                </View>
-                <View style={styles.featureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={Colors.secondary} />
-                  <Text style={styles.featureItemText}>Island-wide fair pricing intelligence</Text>
-                </View>
-                <View style={styles.featureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={Colors.secondary} />
-                  <Text style={styles.featureItemText}>Direct payment guarantee</Text>
-                </View>
-              </View>
+            <View style={styles.featureList}>
+              <Text style={styles.featureItemText}>• Surplus crop rescue alerts</Text>
+              <Text style={styles.featureItemText}>• District market price estimates</Text>
+              <Text style={styles.featureItemText}>• Direct buyer offers & calls</Text>
             </View>
           </Card>
 
@@ -98,55 +77,32 @@ export default function RoleSelectionScreen() {
           <Card
             onPress={() => setSelectedRole('buyer')}
             selected={selectedRole === 'buyer'}
-            selectedBorderColor={Colors.orange}
+            selectedBorderColor={Colors.primary}
             style={styles.roleCard}
           >
             <View style={styles.cardHeader}>
-              <View style={[styles.iconContainer, { backgroundColor: '#FEF4E8' }]}>
-                <Ionicons name="cart" size={28} color={Colors.orangeDark} />
+              <View style={styles.titleBlock}>
+                <Ionicons name="storefront-outline" size={20} color={Colors.primary} />
+                <Text style={styles.roleTitle}>Wholesale buyer</Text>
               </View>
-              <View style={styles.radioContainer}>
-                <View
-                  style={[
-                    styles.radioOuter,
-                    selectedRole === 'buyer' && { borderColor: Colors.orange },
-                  ]}
-                >
-                  {selectedRole === 'buyer' && (
-                    <View style={[styles.radioInner, { backgroundColor: Colors.orange }]} />
-                  )}
-                </View>
+              <View
+                style={[
+                  styles.radioOuter,
+                  selectedRole === 'buyer' && { borderColor: Colors.primary },
+                ]}
+              >
+                {selectedRole === 'buyer' && <View style={styles.radioInner} />}
               </View>
             </View>
 
-            <View style={styles.cardBody}>
-              <View style={styles.titleRow}>
-                <Text style={styles.roleTitle}>I am an Agri-Buyer</Text>
-                <View style={styles.badgeBuyer}>
-                  <Text style={styles.badgeBuyerText}>COMMERCIAL</Text>
-                </View>
-              </View>
+            <Text style={styles.roleDescription}>
+              For supermarkets, exporters, hotels, processors, and merchants sourcing fresh produce from farms.
+            </Text>
 
-              <Text style={styles.roleDescription}>
-                For supermarkets, exporters, food processors, restaurants, wholesalers, and retail merchants.
-                Procure quality produce directly at source with transparent pricing and verified logistics.
-              </Text>
-
-              {/* Highlights */}
-              <View style={styles.featureList}>
-                <View style={styles.featureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={Colors.orange} />
-                  <Text style={styles.featureItemText}>Direct farm gate sourcing</Text>
-                </View>
-                <View style={styles.featureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={Colors.orange} />
-                  <Text style={styles.featureItemText}>Automated supply matching & alerts</Text>
-                </View>
-                <View style={styles.featureItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={Colors.orange} />
-                  <Text style={styles.featureItemText}>Quality assurance & volume discounts</Text>
-                </View>
-              </View>
+            <View style={styles.featureList}>
+              <Text style={styles.featureItemText}>• Direct farm-gate sourcing</Text>
+              <Text style={styles.featureItemText}>• Post buying requirements</Text>
+              <Text style={styles.featureItemText}>• Verified farmer & centre map</Text>
             </View>
           </Card>
 
@@ -154,8 +110,7 @@ export default function RoleSelectionScreen() {
           <View style={styles.adminNoticeBox}>
             <Ionicons name="information-circle-outline" size={16} color={Colors.textMuted} />
             <Text style={styles.adminNoticeText}>
-              Note: Government & Agricultural Authority Administrator accounts are strictly provisioned
-              via authorized internal credentials and are not open for public registration.
+              Administrator accounts are provisioned internally and are not open for public signup.
             </Text>
           </View>
         </View>
@@ -163,8 +118,8 @@ export default function RoleSelectionScreen() {
         {/* Action Button */}
         <View style={styles.footerContainer}>
           <Button
-            title={selectedRole === 'farmer' ? 'Register as Farmer' : 'Register as Buyer'}
-            variant={selectedRole === 'farmer' ? 'primary' : 'orange'}
+            title={selectedRole === 'farmer' ? 'Continue as farmer' : 'Continue as buyer'}
+            variant="primary"
             size="large"
             iconName="arrow-forward"
             iconPosition="right"
@@ -172,9 +127,9 @@ export default function RoleSelectionScreen() {
           />
 
           <View style={styles.loginRow}>
-            <Text style={styles.loginText}>Already registered? </Text>
+            <Text style={styles.loginText}>Already have an account? </Text>
             <TouchableOpacity onPress={() => router.push('/login')} activeOpacity={0.7}>
-              <Text style={styles.loginLink}>Log In</Text>
+              <Text style={styles.loginLink}>Sign in</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -190,81 +145,46 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
+    paddingTop: 14,
     paddingBottom: 28,
   },
   cardsContainer: {
-    gap: 16,
-    marginVertical: 12,
+    gap: 12,
   },
   roleCard: {
-    padding: 18,
-    borderRadius: 18,
+    padding: 16,
+    borderRadius: 12,
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
   },
-  iconContainer: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
+  titleBlock: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 8,
   },
-  radioContainer: {
-    padding: 4,
+  roleTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.textDark,
   },
   radioOuter: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    borderColor: Colors.border,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#C8D3C9',
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: Colors.secondary,
-  },
-  cardBody: {
-    gap: 8,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  roleTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: Colors.textDark,
-  },
-  badgeFarmer: {
-    backgroundColor: Colors.farmerBg,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  badgeFarmerText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.farmer,
-  },
-  badgeBuyer: {
-    backgroundColor: Colors.buyerBg,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  badgeBuyerText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.orangeDark,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: Colors.primary,
   },
   roleDescription: {
     fontSize: 13,
@@ -272,36 +192,30 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   featureList: {
-    marginTop: 8,
-    gap: 6,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#F0F4EC',
-  },
-  featureItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+    gap: 4,
   },
   featureItemText: {
-    fontSize: 12,
+    fontSize: 12.5,
     color: Colors.textDark,
     fontWeight: '500',
   },
   adminNoticeBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: 'rgba(0,0,0,0.03)',
-    padding: 12,
-    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
     gap: 8,
-    marginTop: 4,
+    marginTop: 2,
   },
   adminNoticeText: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
     flex: 1,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   footerContainer: {
     marginTop: 20,
@@ -313,12 +227,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loginText: {
-    fontSize: 13,
+    fontSize: 13.5,
     color: Colors.textSecondary,
   },
   loginLink: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 13.5,
+    fontWeight: '600',
     color: Colors.primary,
   },
 });

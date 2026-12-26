@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAdmin } from '../../context/AdminContext';
 import { useAuth } from '../../context/AuthContext';
-import { seedAdminReferenceData } from '../../services/seedService';
+import { seedAdminReferenceData, seedRegisteredMarkets } from '../../services/seedService';
 import { MarketPriceRecord } from '../../types/admin';
 import { CropCategory } from '../../types/farmer';
 import { Colors, Spacing, FontSize, BorderRadius, Shadows } from '../../constants/theme';
@@ -51,11 +51,14 @@ export default function AdminPricesScreen() {
   const handleSeedBenchmarks = async () => {
     setIsSeeding(true);
     try {
-      const { pricesAdded, announcementsAdded } = await seedAdminReferenceData(user?.name);
+      const [{ pricesAdded, announcementsAdded }, marketsCount] = await Promise.all([
+        seedAdminReferenceData(user?.name),
+        seedRegisteredMarkets(),
+      ]);
       await refreshData();
       Alert.alert(
-        'Sample Data Added to Firestore',
-        `Added ${pricesAdded} crop price benchmark(s) and ${announcementsAdded} announcement(s).`
+        'Reference Data Added to Firestore',
+        `Added ${pricesAdded} crop price benchmark(s), ${announcementsAdded} announcement(s), and synced ${marketsCount} registered Sri Lankan buying centres.`
       );
     } catch (err: any) {
       Alert.alert('Seed Failed', err?.message || 'Could not seed Firestore benchmarks. Ensure you are signed in as admin.');

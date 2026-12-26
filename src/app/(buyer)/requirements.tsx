@@ -77,22 +77,22 @@ export default function BuyerRequirementsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Screen Header */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <View>
-            <Text style={styles.headerTitle}>Purchase Requirements</Text>
-            <Text style={styles.headerSubtitle}>Broadcast your bulk sourcing needs to farmers</Text>
+          <View style={{ flex: 1, paddingRight: 10 }}>
+            <Text style={styles.headerTitle}>Requirements</Text>
+            <Text style={styles.headerSubtitle}>Post what you need to buy from farmers</Text>
           </View>
           <TouchableOpacity
             style={styles.postBtn}
             onPress={() => router.push('/buyer/requirement-post' as any)}
-            activeOpacity={0.85}
+            activeOpacity={0.8}
           >
-            <Ionicons name="add-circle" size={18} color="#FFFFFF" />
-            <Text style={styles.postBtnText}>Post New</Text>
+            <Ionicons name="add" size={16} color="#FFFFFF" />
+            <Text style={styles.postBtnText}>Post new</Text>
           </TouchableOpacity>
         </View>
 
@@ -196,53 +196,57 @@ export default function BuyerRequirementsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.background,
   },
   header: {
-    backgroundColor: Colors.primary,
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.md,
+    backgroundColor: Colors.white,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: Spacing.sm,
+    marginBottom: 10,
   },
   headerTitle: {
-    fontSize: FontSize.xl,
+    fontSize: 20,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.textDark,
+    letterSpacing: -0.2,
   },
   headerSubtitle: {
-    fontSize: FontSize.xs,
-    color: 'rgba(255, 255, 255, 0.75)',
+    fontSize: 12.5,
+    color: Colors.textSecondary,
     marginTop: 2,
   },
   postBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.secondary,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
     gap: 4,
   },
   postBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: FontSize.sm,
+    fontWeight: '600',
+    fontSize: 12.5,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: Spacing.md,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
     height: 42,
-    gap: Spacing.xs,
-    marginTop: Spacing.xs,
+    gap: 8,
   },
   searchInput: {
     flex: 1,
