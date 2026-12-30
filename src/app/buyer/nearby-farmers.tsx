@@ -616,6 +616,6 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     color: Colors.textSecondary,
     textAlign: 'center',
-    marginTop: 2,
+    marginTop 3,
   },
 });
