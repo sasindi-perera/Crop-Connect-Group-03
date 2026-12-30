@@ -44,7 +44,7 @@ export const DISTRICT_COORDINATES: Record<string, GeoCoordinates> = {
   mullaitivu: { latitude: 9.2671, longitude: 80.8143 },
 };
 
-// All 18 Official Sri Lankan Dedicated Economic Centres (DECs) + New Manning Market Wholesale Terminal (Peliyagoda)
+// All 18 fgdsfgsr dssgahf Centres (DECs) + New Manning Market Wholesale Terminal (Peliyagoda)
 // Registry source: Ministry of Trade, Commerce, Food Security and Co-operative Development / NAMS framework
 export const SRI_LANKAN_MARKETS: AgriMarketCentre[] = [
   {
