@@ -43,7 +43,7 @@ export default function LocationSettingsScreen() {
         : 'Location permission was denied or is unavailable. You can continue using manual district selection.'
     );
   };
-
+// 
   const handleSave = async () => {
     await updateUserDistrict(selectedDistrict, townOrVillage);
     await updateLocationPreference({
@@ -289,6 +289,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: FontSize.xs,
   },
+  // section heading and subtitle styles
   sectionHeading: {
     fontSize: FontSize.md,
     fontWeight: '700',
