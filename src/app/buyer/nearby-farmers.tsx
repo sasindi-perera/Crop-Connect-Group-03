@@ -612,10 +612,11 @@ const styles = StyleSheet.create({
     color: Colors.text,
     marginTop: Spacing.xs,
   },
+  // Additional style for empty subtitle
   emptySubtitle: {
     fontSize: FontSize.xs,
     color: Colors.textSecondary,
     textAlign: 'center',
-    marginTop 3,
+    marginTop: 2,
   },
 });
