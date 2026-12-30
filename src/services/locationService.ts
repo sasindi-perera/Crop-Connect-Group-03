@@ -425,7 +425,7 @@ export const locationService = {
     }
   },
 
-  // --- LOCATION PERMISSION FLOW (Cross-Platform with Expo Native & Web Geolocation) ---
+  // --- ALLOWANCE FLOW (Cross-Platform with Expo Native & Web Geolocation) ---
   async requestDeviceLocation(): Promise<{
     status: LocationPermissionStatus;
     coords?: GeoCoordinates;
@@ -454,7 +454,7 @@ export const locationService = {
 
     // Cross-platform check using standard Web navigator.geolocation
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
-      return new Promise((resolve) => {
+      return new Promise((resolve) = {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const coords: GeoCoordinates = {
