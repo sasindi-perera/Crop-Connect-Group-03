@@ -210,7 +210,7 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({
           })}
         </ScrollView>
       </View>
-
+        
       {/* MAP VIEW */}
       {viewMode === 'map' ? (
         <View style={styles.mapCanvasWrapper}>
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     backgroundColor: '#E0F2FE', // Island ocean blue
     overflow: 'hidden',
-  },
+  },  // mapCanvas: 
   mapCanvas: {
     width: '100%',
     height: '100%',
