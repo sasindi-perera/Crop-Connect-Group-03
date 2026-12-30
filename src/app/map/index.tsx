@@ -62,7 +62,7 @@ export default function DedicatedMapScreen() {
       });
     });
 
-    // 2. Farmer Markers
+    // 2. Farmer Markers is good
     farmers.forEach((farmer) => {
       list.push({
         id: `farmer_${farmer.id}`,
@@ -150,7 +150,7 @@ export default function DedicatedMapScreen() {
     </SafeAreaView>
   );
 }
-
+// Styles
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
